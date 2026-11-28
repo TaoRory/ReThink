@@ -14,11 +14,30 @@ export function loadGsap() {
   if (!loading) {
     loading = Promise.all([import("gsap"), import("gsap/ScrollTrigger")]).then(([g, s]) => {
       g.gsap.registerPlugin(s.ScrollTrigger);
+      // phones: the address bar collapsing is not a layout change, do not re-measure for it
+      s.ScrollTrigger.config({ ignoreMobileResize: true });
+      // anything that changes the height of the page after the scenes measured
+      // (a late font, an image) moves every trigger below it: measure again
+      let t = 0;
+      new ResizeObserver(() => {
+        clearTimeout(t);
+        t = window.setTimeout(() => s.ScrollTrigger.refresh(), 200);
+      }).observe(document.body);
       return { gsap: g.gsap, ScrollTrigger: s.ScrollTrigger };
     });
   }
   return loading;
 }
+
+/** phones and tablets: no hover, coarse pointer */
+export const isTouch = () => matchMedia("(hover: none) and (pointer: coarse)").matches;
+
+/**
+ * Scrub smoothing for scroll-linked scenes. With a mouse wheel a little lag
+ * reads as softness; under a finger it reads as the page and the animation
+ * moving separately, so touch screens get none (true = locked to the scroll).
+ */
+export const scrub = (desktop: number): number | true => (isTouch() ? true : desktop);
 
 export const REDUCED = "(prefers-reduced-motion: reduce)";
 

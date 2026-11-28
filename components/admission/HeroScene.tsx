@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { SideEye } from "./SideEye";
+import { loadGsap, scrub } from "./gsap";
 
 /**
  * Hero: the KV avatar rebuilt in layers inside a sticky stage that is 320svh
@@ -44,12 +45,17 @@ export function HeroScene({ copy }: { copy: HeroCopy }) {
       if (!raf) raf = requestAnimationFrame(apply);
     };
     const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
+    // the hero is 2.5 screens tall: once it has scrolled away there is nothing to aim
+    let visible = true;
+    const seen = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
+    seen.observe(el);
     const onMove = (e: PointerEvent) => {
       x = Math.max(-1, Math.min(1, (e.clientX / innerWidth) * 2 - 1));
       y = Math.max(-1, Math.min(1, (e.clientY / innerHeight) * 2 - 1));
       queue();
     };
     const onScroll = () => {
+      if (!visible) return;
       const h = root.current?.offsetHeight || innerHeight;
       y = Math.min(1, (scrollY / (h * 0.25)) * 1.2 - 0.2);
       x = Math.sin(scrollY / 260) * 0.5;
@@ -59,6 +65,7 @@ export function HeroScene({ copy }: { copy: HeroCopy }) {
     else addEventListener("scroll", onScroll, { passive: true });
     return () => {
       cancelAnimationFrame(raf);
+      seen.disconnect();
       removeEventListener("pointermove", onMove);
       removeEventListener("scroll", onScroll);
     };
@@ -71,15 +78,13 @@ export function HeroScene({ copy }: { copy: HeroCopy }) {
     let cancelled = false;
     let revert: (() => void) | undefined;
     (async () => {
-      const { gsap } = await import("gsap");
-      const { ScrollTrigger } = await import("gsap/ScrollTrigger");
+      const { gsap } = await loadGsap();
       if (cancelled) return;
-      gsap.registerPlugin(ScrollTrigger);
       const ctx = gsap.context(() => {
         const q = gsap.utils.selector(el);
         const tl = gsap.timeline({
           defaults: { ease: "none" },
-          scrollTrigger: { trigger: el, start: "top top", end: "bottom bottom", scrub: 0.6 },
+          scrollTrigger: { trigger: el, start: "top top", end: "bottom bottom", scrub: scrub(0.6) },
         });
         tl.to(q(".adm-hero-copy"), { y: "16vh", opacity: 0, duration: 0.16 }, 0)
           .to(q(".adm-vignette"), { opacity: 0, duration: 0.2 }, 0.05)

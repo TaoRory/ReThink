@@ -16,20 +16,25 @@ export function LookingEyes({ className = "" }: { className?: string }) {
     const el = ref.current;
     if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let raf = 0;
-    let tx = 0;
-    let ty = 0;
+    let px = 0;
+    let py = 0;
+    let visible = false;
+    const seen = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
+    seen.observe(el);
+    // one read + one write per frame, never inside the event itself
     const apply = () => {
       raf = 0;
+      const r = el.getBoundingClientRect();
+      const tx = Math.max(-1, Math.min(1, (px - (r.left + r.width / 2)) / (innerWidth / 2)));
+      const ty = Math.max(-1, Math.min(1, (py - (r.top + r.height / 2)) / (innerHeight / 2)));
       el.style.setProperty("--lx", tx.toFixed(3));
       el.style.setProperty("--lx-m", (-tx).toFixed(3));
       el.style.setProperty("--ly", ty.toFixed(3));
     };
     const aim = (x: number, y: number) => {
-      const r = el.getBoundingClientRect();
-      const cx = r.left + r.width / 2;
-      const cy = r.top + r.height / 2;
-      tx = Math.max(-1, Math.min(1, (x - cx) / (innerWidth / 2)));
-      ty = Math.max(-1, Math.min(1, (y - cy) / (innerHeight / 2)));
+      if (!visible) return;
+      px = x;
+      py = y;
       if (!raf) raf = requestAnimationFrame(apply);
     };
     const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
@@ -40,6 +45,7 @@ export function LookingEyes({ className = "" }: { className?: string }) {
     else addEventListener("scroll", onScroll, { passive: true });
     return () => {
       cancelAnimationFrame(raf);
+      seen.disconnect();
       removeEventListener("pointermove", onMove);
       removeEventListener("scroll", onScroll);
     };

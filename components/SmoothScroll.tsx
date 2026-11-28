@@ -7,8 +7,9 @@ import { usePathname } from "next/navigation";
 /**
  * Inertial wheel scrolling (Lenis). Mounted once in the root layout.
  *
- * - Touch keeps the phone's own scrolling (Lenis default); this smooths mouse
- *   wheels and touchpads only.
+ * - Phones and tablets get no Lenis at all: it would only smooth wheels, yet its
+ *   non-passive touch listeners make iOS Safari wait for JavaScript before
+ *   every scroll step (scrolling felt "split in two" on The Admission).
  * - `/halloween` keeps native scrolling: its tunnel is scroll-linked and the
  *   owner is lag-sensitive there.
  * - Reduced motion: no Lenis at all.
@@ -55,6 +56,7 @@ export function SmoothScroll() {
 
   useEffect(() => {
     if (!smooth || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (matchMedia("(hover: none) and (pointer: coarse)").matches) return;
 
     let padUntil = 0;
     const lenis = new Lenis({

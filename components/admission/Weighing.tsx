@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRef } from "react";
-import { useScene } from "./gsap";
+import { scrub, useScene } from "./gsap";
 
 /**
  * Scene 4 — the two questions before the court, weighed. A sticky stage holds
@@ -20,7 +20,7 @@ export function Weighing({ copy }: { copy: WeighingCopy }) {
   useScene(root, ({ gsap, ScrollTrigger, el, q }) => {
     const tl = gsap.timeline({
       defaults: { ease: "none" },
-      scrollTrigger: { trigger: el, start: "top top", end: "bottom bottom", scrub: 0.8 },
+      scrollTrigger: { trigger: el, start: "top top", end: "bottom bottom", scrub: scrub(0.8) },
     });
     tl.fromTo(q(".adm-q-0"), { y: -60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.18, ease: "power2.out" }, 0.06)
       .to(q(".adm-beam"), { rotate: -7, duration: 0.18, ease: "power2.inOut" }, 0.14)

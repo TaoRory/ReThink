@@ -759,8 +759,10 @@
     position: static;
   }
 }
-.adm-flow-live .adm-flow-item {
+.adm-flow-live .adm-flow-item:not(.is-on):not(.is-past) {
   opacity: 0.55;
+}
+.adm-flow-live .adm-flow-item {
   transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.5s ease;
 }
 .adm-flow-live .adm-flow-item.is-on {

@@ -46,21 +46,44 @@ export function FlowClock({ copy }: { copy: FlowCopy }) {
     draw();
     root.current?.classList.add("adm-flow-live");
 
+    let current = -2;
     const go = (i: number) => {
-      items.forEach((it, k) => it.classList.toggle("is-on", k === i));
+      if (i === current) return;
+      current = i;
+      // stages already read stay lit; only the ones still ahead are dimmed
+      items.forEach((it, k) => {
+        it.classList.toggle("is-on", k === i);
+        it.classList.toggle("is-past", k < i);
+      });
       stages.forEach((st) => (st.textContent = i >= 0 ? copy.items[i].name : ""));
       gsap.to(state, { m: i >= 0 ? ends[i] : 0, duration: 0.9, ease: "power3.out", onUpdate: draw, overwrite: true });
     };
-    items.forEach((it, i) => {
-      ScrollTrigger.create({
-        trigger: it,
-        start: "top 58%",
-        end: "bottom 58%",
-        onEnter: () => go(i),
-        onEnterBack: () => go(i),
-        onLeaveBack: () => i === 0 && go(-1),
-      });
+    // Which stage is on the reading line (58% down the screen), measured from
+    // where the stages actually are at this moment, not from positions taken
+    // once at load (those went stale on iPhone and lit stage 04 while 00-02
+    // were on screen). 7 rect reads once per frame, only while the list is in view.
+    let raf = 0;
+    const pick = () => {
+      raf = 0;
+      const line = innerHeight * 0.58;
+      let i = -1;
+      for (let k = 0; k < items.length; k++) {
+        if (items[k].getBoundingClientRect().top <= line) i = k;
+        else break;
+      }
+      go(i);
+    };
+    const queue = () => {
+      if (!raf) raf = requestAnimationFrame(pick);
+    };
+    ScrollTrigger.create({
+      trigger: items[0].parentElement,
+      start: "top bottom",
+      end: "bottom top",
+      onUpdate: queue,
+      onToggle: queue,
     });
+    queue();
   });
 
   return (

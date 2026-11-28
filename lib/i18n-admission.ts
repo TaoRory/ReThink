@@ -30,6 +30,10 @@ export type AdmissionCopy = {
     cardTitle: string;
     cardRows: { format: string; duration: string; date: string; time: string; venue: string };
     cardSeat: string;
+    /** who the card is made out to: the visitor */
+    cardYou: string;
+    /** three figures from the brief, shown large */
+    facts: { n: string; label: string }[];
   };
 
   case: {
@@ -38,6 +42,9 @@ export type AdmissionCopy = {
     lead: string;
     steps: { no: string; title: string; text: string }[];
     stamp: string;
+    /** printed on every sheet */
+    fileLabel: string;
+    sealed: string;
   };
 
   questions: { kicker: string; items: string[] };
@@ -60,6 +67,7 @@ export type AdmissionCopy = {
     picked: string;
     note: string;
     cta: string;
+    ballot: string;
   };
 
   tickets: {
@@ -70,6 +78,9 @@ export type AdmissionCopy = {
     follow: string;
     soldout: string;
     closed: string;
+    /** printed on the ticket */
+    admit: string;
+    juror: string;
     /** the open sale */
     tierLegend: string;
     left: string;
@@ -134,7 +145,14 @@ const vi: AdmissionCopy = {
     body: "Khán giả đóng vai bồi thẩm đoàn, xem xét một vụ gian lận tuyển sinh đại học thông qua các video tái hiện, tài liệu bằng chứng, tranh luận trực tiếp và những lần bỏ phiếu.",
     cardTitle: "Jury Card",
     cardRows: { format: "Hình thức", duration: "Thời lượng", date: "Ngày", time: "Giờ", venue: "Địa điểm" },
-    cardSeat: "Bồi thẩm số",
+    cardSeat: "Bồi thẩm",
+    cardYou: "Bạn",
+    // brief: 90 phút · chặng 0–6 · "5 lần vote"
+    facts: [
+      { n: "90", label: "phút trong phòng xử" },
+      { n: "7", label: "chặng của phiên toà" },
+      { n: "5", label: "lần bỏ phiếu" },
+    ],
   },
 
   case: {
@@ -149,6 +167,8 @@ const vi: AdmissionCopy = {
       { no: "04", title: "One Year Later", text: "Linh học tốt. Cuộc điều tra phát hiện toàn bộ arrangement." },
     ],
     stamp: "Red flag",
+    fileLabel: "Hồ sơ",
+    sealed: "Niêm phong · mở tại phiên toà",
   },
 
   questions: {
@@ -201,6 +221,7 @@ const vi: AdmissionCopy = {
     picked: "Bạn đã nghiêng về phương án",
     note: "Lựa chọn này chỉ lưu trên máy của bạn. Phán quyết thật được bồi thẩm đoàn đưa ra tại phiên toà.",
     cta: "Giữ ghế bồi thẩm",
+    ballot: "Phiếu bồi thẩm",
   },
 
   tickets: {
@@ -211,6 +232,8 @@ const vi: AdmissionCopy = {
     follow: "Theo dõi ReThink trên Facebook",
     soldout: "Đã hết vé",
     closed: "Đã đóng bán vé",
+    admit: "Admit one",
+    juror: "Bồi thẩm",
     tierLegend: "Hạng vé",
     left: "Còn {n} ghế",
     leftLoading: "Đang kiểm tra số ghế…",
@@ -272,7 +295,13 @@ const en: AdmissionCopy = {
     body: "The audience sits as the jury, weighing a university admissions-fraud case through re-enacted videos, documentary evidence, live argument and a series of votes.",
     cardTitle: "Jury Card",
     cardRows: { format: "Format", duration: "Length", date: "Date", time: "Time", venue: "Venue" },
-    cardSeat: "Juror no.",
+    cardSeat: "Juror",
+    cardYou: "You",
+    facts: [
+      { n: "90", label: "minutes in the courtroom" },
+      { n: "7", label: "stages of the trial" },
+      { n: "5", label: "votes" },
+    ],
   },
 
   case: {
@@ -286,6 +315,8 @@ const en: AdmissionCopy = {
       { no: "04", title: "One Year Later", text: "Linh is doing well at university. An investigation uncovers the whole arrangement." },
     ],
     stamp: "Red flag",
+    fileLabel: "File",
+    sealed: "Sealed · opened in court",
   },
 
   questions: {
@@ -335,6 +366,7 @@ const en: AdmissionCopy = {
     picked: "You lean towards option",
     note: "Your choice stays on this device only. The real verdict is reached by the jury in court.",
     cta: "Take a jury seat",
+    ballot: "Juror's ballot",
   },
 
   tickets: {
@@ -345,6 +377,8 @@ const en: AdmissionCopy = {
     follow: "Follow ReThink on Facebook",
     soldout: "Sold out",
     closed: "Sales closed",
+    admit: "Admit one",
+    juror: "Juror",
     tierLegend: "Ticket type",
     left: "{n} seats left",
     leftLoading: "Checking seats…",

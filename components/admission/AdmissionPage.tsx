@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Playfair_Display } from "next/font/google";
 import "@/app/admission.css";
 import { ADMISSION, admissionDate } from "@/lib/admission-config";
@@ -20,6 +21,14 @@ const serif = Playfair_Display({
   display: "swap",
 });
 
+/** the piece of the KV each highlight card carries */
+const HL_ART = [
+  { src: "/theadmission/linh.webp", w: 420, h: 1341, cls: "adm-hl-art-linh" },
+  { src: "/theadmission/papers-right.webp", w: 1100, h: 691, cls: "adm-hl-art-papers" },
+  { src: "/theadmission/scales.webp", w: 900, h: 631, cls: "adm-hl-art-scales" },
+  { src: "/theadmission/eye-center.webp", w: 1100, h: 1101, cls: "adm-hl-art-eye" },
+];
+
 /**
  * The Admission — scroll story in scenes (docs/theadmission-plan.md):
  * 0 lids open · 1 hero, push into the pupil · 2 summons + Jury Card ·
@@ -32,6 +41,9 @@ export function AdmissionPage({ locale }: { locale: Locale }) {
   const dateFull = `${date}${ADMISSION.dateTentative ? ` (${t.tentative})` : ""}`;
   const venue = ADMISSION.venue ? ADMISSION.venue[locale] : t.tba;
   const time = ADMISSION.time ?? t.tba;
+  // "2026-12-19" → "19·12·26": the date doubles as the serial printed on the card and the ticket
+  const [yy, mm, dd] = ADMISSION.date.split("-");
+  const serial = `${dd}·${mm}·${yy.slice(2)}`;
 
   return (
     <div className={`adm ${serif.variable}`}>
@@ -52,9 +64,6 @@ export function AdmissionPage({ locale }: { locale: Locale }) {
           presents: t.presents,
           format: t.format,
           formatAlt: t.formatAlt,
-          dateLine: `${dateFull} · ${t.duration}`,
-          ctaTickets: t.ctaTickets,
-          ctaCase: t.ctaCase,
           scrollCue: t.scrollCue,
         }}
       />
@@ -64,14 +73,17 @@ export function AdmissionPage({ locale }: { locale: Locale }) {
           kicker: t.summons.kicker,
           headingLines: t.summons.headingLines,
           body: t.summons.body,
+          facts: t.summons.facts,
           cardTitle: t.summons.cardTitle,
+          cardFormat: t.format,
           rows: [
-            [t.summons.cardRows.format, t.format],
-            [t.summons.cardRows.duration, t.duration],
+            [t.summons.cardSeat, t.summons.cardYou],
             [t.summons.cardRows.date, dateFull],
+            [t.summons.cardRows.duration, t.duration],
             [t.summons.cardRows.time, time],
             [t.summons.cardRows.venue, venue],
           ],
+          serial,
         }}
       />
 
@@ -81,24 +93,32 @@ export function AdmissionPage({ locale }: { locale: Locale }) {
 
       <FlowClock copy={t.flow} />
 
-      {/* ============ 6. HIGHLIGHTS — watched by the KV's eyes ============ */}
-      <section className="adm-sec">
+      {/* ============ 6. HIGHLIGHTS — each with a piece of the KV, watched by its eyes ============ */}
+      <section className="adm-sec adm-shafts">
         <div className="adm-wrap">
           <div className="flex flex-wrap items-end justify-between gap-8" data-reveal>
             <div>
-              <p className="adm-kicker">{t.highlights.kicker}</p>
-              <h2 className="adm-h2 adm-serif mt-4 max-w-2xl">{t.highlights.heading}</h2>
+              <p className="adm-kicker adm-kicker-rule">{t.highlights.kicker}</p>
+              <h2 className="adm-h2 adm-serif mt-5 max-w-2xl">{t.highlights.heading}</h2>
             </div>
             <LookingEyes />
           </div>
           <div className="stagger mt-12 grid gap-6 md:grid-cols-2" data-reveal>
-            {t.highlights.items.map((h, i) => (
-              <div key={h.name} data-tilt className="adm-card p-7 sm:p-8">
-                <p className="adm-serif text-sm text-[color:var(--adm-pink)]">{String(i + 1).padStart(2, "0")}</p>
-                <h3 className="adm-serif mt-2 text-2xl italic text-white sm:text-3xl">{h.name}</h3>
-                <p className="mt-3 text-[15px] leading-relaxed text-[color:var(--adm-text-2)]">{h.text}</p>
-              </div>
-            ))}
+            {t.highlights.items.map((h, i) => {
+              const art = HL_ART[i % HL_ART.length];
+              return (
+                <div key={h.name} data-tilt className="adm-hl">
+                  <div className={`adm-hl-art ${art.cls}`} aria-hidden="true">
+                    <Image src={art.src} alt="" width={art.w} height={art.h} sizes="(min-width: 768px) 30vw, 60vw" />
+                  </div>
+                  <div className="adm-hl-text">
+                    <p className="adm-hl-no adm-serif">{String(i + 1).padStart(2, "0")}</p>
+                    <h3 className="adm-serif mt-3 text-[1.7rem] italic leading-tight text-white sm:text-4xl">{h.name}</h3>
+                    <p className="mt-4 text-[15px] leading-relaxed text-[color:var(--adm-text-2)] sm:text-base">{h.text}</p>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -106,9 +126,21 @@ export function AdmissionPage({ locale }: { locale: Locale }) {
       <Verdict copy={t.verdict} />
 
       {/* ============ 8. TICKETS ============ */}
-      <section id="tickets" className="adm-sec scroll-mt-16">
+      <section id="tickets" className="adm-sec adm-tickets-sec scroll-mt-16">
         <div className="adm-wrap">
-          <Tickets copy={t.tickets} locale={locale} />
+          <Tickets
+            copy={t.tickets}
+            locale={locale}
+            face={{
+              rows: [
+                [t.summons.cardRows.date, dateFull],
+                [t.summons.cardRows.duration, t.duration],
+                [t.summons.cardRows.time, time],
+                [t.summons.cardRows.venue, venue],
+              ],
+              serial,
+            }}
+          />
           <p className="mt-12 text-center text-sm text-[color:var(--adm-text-2)]">{t.credits}</p>
         </div>
       </section>

@@ -32,7 +32,7 @@ export function Weighing({ copy }: { copy: WeighingCopy }) {
 
   return (
     <section ref={root} className="adm-weigh" aria-labelledby="adm-weigh-k">
-      <div className="adm-weigh-stage">
+      <div className="adm-weigh-stage adm-cols">
         <p id="adm-weigh-k" className="adm-kicker text-center">
           {copy.kicker}
         </p>

@@ -27,6 +27,7 @@ export function FlowClock({ copy }: { copy: FlowCopy }) {
   const total = copy.items.reduce((a, s) => a + s.min, 0);
   // the minute each stage ends at
   const ends = copy.items.reduce<number[]>((acc, s) => [...acc, (acc.at(-1) ?? 0) + s.min], []);
+  const longest = Math.max(...copy.items.map((s) => s.min));
 
   useScene(root, ({ gsap, ScrollTrigger, q }) => {
     const ring = q(".adm-clock-ring")[0] as SVGCircleElement;
@@ -67,9 +68,9 @@ export function FlowClock({ copy }: { copy: FlowCopy }) {
       <div className="adm-wrap grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
         <div className="adm-clock-col">
           <div className="adm-clock-sticky">
-            <p className="adm-kicker">{copy.kicker}</p>
-            <h2 className="adm-h2 adm-serif mt-4">{copy.heading}</h2>
-            <div className="adm-clock mt-8" aria-hidden="true">
+            <p className="adm-kicker adm-kicker-rule">{copy.kicker}</p>
+            <h2 className="adm-h2 adm-serif mt-5">{copy.heading}</h2>
+            <div className="adm-clock mt-10" aria-hidden="true">
               <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90">
                 <circle cx="60" cy="60" r={R} fill="none" stroke="rgba(201,167,255,0.18)" strokeWidth="3" />
                 <circle
@@ -118,15 +119,24 @@ export function FlowClock({ copy }: { copy: FlowCopy }) {
           </div>
           <ol className="grid gap-4">
             {copy.items.map((s, i) => (
-              <li key={s.name} className="adm-flow-item adm-card p-6 sm:p-7">
-                <div className="flex items-baseline justify-between gap-4">
-                  <p className="adm-serif text-3xl text-[color:var(--adm-pink)]">{String(i).padStart(2, "0")}</p>
-                  <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[color:var(--adm-cyan)]">
-                    {s.min} {copy.minutes}
-                  </p>
+              <li key={s.name} className="adm-flow-item">
+                {/* the docket: when this stage runs, on the 90-minute clock */}
+                <div className="adm-flow-time">
+                  <span className="adm-serif">{String(ends[i] - s.min).padStart(2, "0")}′</span>
+                  <span aria-hidden="true" className="adm-flow-tick" />
+                  <span className="adm-serif">{ends[i]}′</span>
                 </div>
-                <h3 className="mt-3 text-xl font-semibold text-white">{s.name}</h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-[color:var(--adm-text-2)]">{s.text}</p>
+                <div className="adm-flow-body">
+                  <div className="flex items-baseline justify-between gap-4">
+                    <p className="adm-flow-no adm-serif">{String(i).padStart(2, "0")}</p>
+                    <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[color:var(--adm-cyan)]">
+                      {s.min} {copy.minutes}
+                    </p>
+                  </div>
+                  <h3 className="adm-serif mt-2 text-2xl italic text-white sm:text-[1.75rem]">{s.name}</h3>
+                  <p className="mt-2 text-[15px] leading-relaxed text-[color:var(--adm-text-2)]">{s.text}</p>
+                  <span className="adm-flow-len" aria-hidden="true" style={{ width: `${(s.min / longest) * 100}%` }} />
+                </div>
               </li>
             ))}
           </ol>

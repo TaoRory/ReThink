@@ -20,9 +20,6 @@ export type HeroCopy = {
   presents: string;
   format: string;
   formatAlt: string;
-  dateLine: string;
-  ctaTickets: string;
-  ctaCase: string;
   scrollCue: string;
 };
 
@@ -203,16 +200,9 @@ export function HeroScene({ copy }: { copy: HeroCopy }) {
             {copy.format}
             {copy.formatAlt && <span className="mt-1 block text-[13px] font-medium tracking-[0.2em] text-[color:var(--adm-text-2)] normal-case">{copy.formatAlt}</span>}
           </p>
-          <p className="mt-3 text-[13px] font-semibold uppercase tracking-[0.24em] text-[color:var(--adm-pink)]">{copy.dateLine}</p>
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-            <a href="#tickets" className="adm-btn adm-btn-solid">
-              {copy.ctaTickets}
-            </a>
-            <a href="#case" className="adm-btn adm-btn-line">
-              {copy.ctaCase}
-            </a>
-          </div>
-          <p className="mt-6 hidden sm:block">
+          {/* the first screen says little on purpose (owner): name, format, an invitation to scroll.
+              Date, facts and tickets come with the scenes below; "Mua vé" stays in the header. */}
+          <p className="mt-7">
             <span className="adm-scroll-cue">{copy.scrollCue}</span>
           </p>
         </div>

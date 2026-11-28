@@ -1,21 +1,30 @@
 "use client";
 
+import Image from "next/image";
 import { useRef } from "react";
 import { useScene } from "./gsap";
 
 /**
- * Scene 2 — the summons, read in the darkness of the pupil. The heading lines
- * rise, and the Jury Card swings in on its hinge as it scrolls into view
- * (scrubbed: scrolling back un-swings it). GSAP moves the outer wrapper only;
- * the card inside keeps `data-tilt` (pointer lean) from components/Reveal.tsx.
+ * Scene 2 — the summons, read inside the pupil the hero just dived into (the
+ * section's glow is the pupil's own pink light). Left: the summons text and
+ * three figures from the brief. Right: the Jury Card as a real event badge on
+ * a lanyard — KV art on its face, iridescent edge (the KV's prism glints),
+ * barcode, seal. It swings in on its lanyard as it scrolls into view, then
+ * hangs with a slow sway; the pointer tilts it (data-tilt, Reveal.tsx).
+ * Layers: GSAP swings the outer wrapper, CSS sways the middle one, the pointer
+ * tilts the card — one transform per element, so they never fight.
  */
 
 export type SummonsCopy = {
   kicker: string;
   headingLines: string[];
   body: string;
+  facts: { n: string; label: string }[];
   cardTitle: string;
+  cardFormat: string;
   rows: [string, string][];
+  /** e.g. "19·12·26" — the event date as the card's serial */
+  serial: string;
 };
 
 export function Summons({ copy }: { copy: SummonsCopy }) {
@@ -34,67 +43,102 @@ export function Summons({ copy }: { copy: SummonsCopy }) {
       },
     );
     gsap.fromTo(
-      q(".adm-sum-swing"),
-      { rotateY: -72, rotateX: 14, y: 80, opacity: 0 },
+      q(".adm-fact"),
+      { y: 40, opacity: 0 },
       {
-        rotateY: 0,
-        rotateX: 0,
         y: 0,
         opacity: 1,
-        ease: "none",
-        scrollTrigger: { trigger: q(".adm-sum-card")[0], start: "top 95%", end: "center 55%", scrub: 0.6 },
+        ease: "power3.out",
+        stagger: 0.1,
+        duration: 0.8,
+        scrollTrigger: { trigger: q(".adm-facts")[0], start: "top 88%", toggleActions: "play none none reverse" },
+      },
+    );
+    // the badge drops in on its lanyard and swings to rest
+    gsap.fromTo(
+      q(".adm-badge-swing"),
+      { rotate: 22, y: -90, opacity: 0 },
+      {
+        rotate: 0,
+        y: 0,
+        opacity: 1,
+        duration: 2.2,
+        ease: "elastic.out(1, 0.38)",
+        scrollTrigger: { trigger: q(".adm-badge-col")[0], start: "top 78%", toggleActions: "play none none reverse" },
       },
     );
     gsap.fromTo(
-      q(".adm-sum-sheen"),
-      { xPercent: -120 },
+      q(".adm-badge-sheen"),
+      { xPercent: -140 },
       {
-        xPercent: 220,
+        xPercent: 260,
         ease: "power2.inOut",
-        duration: 1.4,
-        scrollTrigger: { trigger: q(".adm-sum-card")[0], start: "center 60%", toggleActions: "play none none reset" },
+        duration: 1.6,
+        delay: 0.5,
+        scrollTrigger: { trigger: q(".adm-badge-col")[0], start: "top 70%", toggleActions: "play none none reset" },
       },
     );
   });
 
   return (
-    <section ref={root} id="summons" className="adm-sec adm-summons">
-      <div className="adm-wrap grid items-center gap-12 lg:grid-cols-[1.1fr_0.9fr]">
+    <section ref={root} id="summons" className="adm-sec adm-summons adm-ambient">
+      {/* the pupil's prism glints, still */}
+      <span className="adm-prism" aria-hidden="true" style={{ left: "12%", top: "18%" }} />
+      <span className="adm-prism" aria-hidden="true" style={{ left: "46%", top: "72%" }} />
+      <span className="adm-prism" aria-hidden="true" style={{ left: "84%", top: "30%" }} />
+
+      <div className="adm-wrap grid items-center gap-16 lg:grid-cols-[1.08fr_0.92fr]">
         <div>
-          <p className="adm-kicker">{copy.kicker}</p>
+          <p className="adm-kicker adm-kicker-rule">{copy.kicker}</p>
           {/* each line rises out of its own mask; with no JS / reduced motion the lines simply sit there */}
-          <h2 className="adm-sum-head adm-h2 adm-serif mt-4">
+          <h2 className="adm-sum-head adm-h2 adm-serif mt-5">
             {copy.headingLines.map((line, i) => (
               <span key={i} className="adm-mask">
-                <span className="adm-sum-line">{line}</span>
+                <span className="adm-sum-line">{i === copy.headingLines.length - 1 ? <em>{line}</em> : line}</span>
               </span>
             ))}
           </h2>
-          <p className="adm-lead mt-6 max-w-xl" data-reveal>
+          <p className="adm-lead mt-7 max-w-xl" data-reveal>
             {copy.body}
           </p>
+          <dl className="adm-facts mt-10 grid grid-cols-3 gap-4 sm:gap-8">
+            {copy.facts.map((f) => (
+              <div key={f.label} className="adm-fact">
+                {/* dt first for the markup; CSS shows the figure on top */}
+                <dt className="adm-fact-l">{f.label}</dt>
+                <dd className="adm-fact-n adm-serif">{f.n}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
 
-        <div className="adm-sum-card [perspective:1200px]">
-          <div className="adm-sum-swing" style={{ transformOrigin: "0% 50%" }}>
-            <div data-tilt className="adm-card adm-jury relative overflow-hidden p-7 sm:p-9">
-              <span className="adm-sum-sheen" aria-hidden="true" />
-              <div className="flex items-baseline justify-between gap-4 border-b border-white/15 pb-4">
-                <p className="adm-serif text-3xl italic">{copy.cardTitle}</p>
-                <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[color:var(--adm-text-2)]">The Admission</p>
-              </div>
-              <dl className="mt-5 grid gap-4 text-[15px]">
-                {copy.rows.map(([k, v]) => (
-                  <div key={k} className="flex items-baseline justify-between gap-6">
-                    <dt className="text-xs font-semibold uppercase tracking-[0.2em] text-[color:var(--adm-cyan)]">{k}</dt>
-                    <dd className="text-right text-white">{v}</dd>
+        <div className="adm-badge-col">
+          <div className="adm-badge-swing">
+            <div className="adm-lanyard" aria-hidden="true" />
+            <div className="adm-badge-sway">
+              <span className="adm-badge-clip" aria-hidden="true" />
+              <div data-tilt className="adm-badge">
+                <div className="adm-badge-art" aria-hidden="true">
+                  <Image src="/theadmission/avatar.webp" alt="" fill sizes="(min-width: 1024px) 380px, 80vw" className="object-cover object-[50%_88%]" />
+                </div>
+                <div className="adm-badge-body">
+                  <p className="adm-badge-title adm-serif">{copy.cardTitle}</p>
+                  <p className="adm-badge-sub">The Admission · {copy.cardFormat}</p>
+                  <dl className="adm-badge-rows">
+                    {copy.rows.map(([k, v]) => (
+                      <div key={k}>
+                        <dt>{k}</dt>
+                        <dd>{v}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <div className="adm-badge-foot">
+                    <span className="adm-barcode" aria-hidden="true" />
+                    <span className="adm-badge-serial">Nº {copy.serial}</span>
+                    <span className="adm-seal" aria-hidden="true" />
                   </div>
-                ))}
-              </dl>
-              {/* the card's printed seal: the eye of the KV, small */}
-              <div className="mt-7 flex items-center justify-between border-t border-white/15 pt-4">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[color:var(--adm-text-2)]">ReThink · VinUniversity</span>
-                <span aria-hidden="true" className="adm-seal" />
+                </div>
+                <span className="adm-badge-sheen" aria-hidden="true" />
               </div>
             </div>
           </div>

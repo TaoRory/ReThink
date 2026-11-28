@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import qrcode from "qrcode-generator";
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { ADM_FORM_URL, ADMISSION, vnd } from "@/lib/admission-config";
@@ -27,7 +28,10 @@ const FACEBOOK = "https://www.facebook.com/rethink.vinuni";
 const ORDER_KEY = "adm-order";
 const EMAIL_RE = /^[^\s@,;<>()]+@[^\s@,;<>()]+\.[a-z]{2,}$/i;
 
-export function Tickets({ copy, locale }: { copy: Copy; locale: "vi" | "en" }) {
+/** what is printed on the ticket: [label, value] rows (date, length, time, venue) and the serial */
+export type TicketFace = { rows: [string, string][]; serial: string };
+
+export function Tickets({ copy, locale, face }: { copy: Copy; locale: "vi" | "en"; face: TicketFace }) {
   const open =
     ADMISSION.status === "open" && !!ADM_FORM_URL && ADMISSION.tiers.length > 0 && !!ADMISSION.bank;
 
@@ -35,16 +39,40 @@ export function Tickets({ copy, locale }: { copy: Copy; locale: "vi" | "en" }) {
     const label =
       ADMISSION.status === "soldout" ? copy.soldout : ADMISSION.status === "closed" ? copy.closed : copy.soonBadge;
     return (
-      <div className="adm-card mx-auto max-w-3xl p-8 text-center sm:p-12" data-reveal>
-        <p className="adm-kicker">{copy.kicker}</p>
-        <h2 className="adm-h2 adm-serif mt-4">{copy.heading}</h2>
-        <p className="mt-6 inline-block rounded-full border border-[color:var(--adm-pink)] px-4 py-1.5 text-xs font-bold uppercase tracking-[0.24em] text-[color:var(--adm-pink)]">
-          {label}
-        </p>
-        {ADMISSION.status === "soon" && <p className="adm-lead mx-auto mt-6 max-w-xl">{copy.soonBody}</p>}
-        <a href={FACEBOOK} target="_blank" rel="noopener noreferrer" className="adm-btn adm-btn-line mt-8">
-          {copy.follow} ↗
-        </a>
+      <div data-reveal>
+        <div className="adm-ticket" data-tilt>
+          {/* the KV on the ticket's face */}
+          <div className="adm-ticket-art" aria-hidden="true">
+            <Image src="/theadmission/avatar.webp" alt="" fill sizes="(min-width: 1024px) 360px, 100vw" className="object-cover object-[50%_52%]" />
+            <span className="adm-ticket-admit">{copy.admit}</span>
+          </div>
+
+          <div className="adm-ticket-body">
+            <p className="adm-kicker adm-kicker-rule">{copy.kicker}</p>
+            <h2 className="adm-serif mt-4 text-[clamp(2rem,3.6vw,3.2rem)] leading-[1.05]">{copy.heading}</h2>
+            <dl className="adm-ticket-rows">
+              {face.rows.map(([k, v]) => (
+                <div key={k}>
+                  <dt>{k}</dt>
+                  <dd>{v}</dd>
+                </div>
+              ))}
+            </dl>
+            {ADMISSION.status === "soon" && <p className="mt-6 max-w-md text-[15px] leading-relaxed text-[color:var(--adm-text-2)]">{copy.soonBody}</p>}
+            <a href={FACEBOOK} target="_blank" rel="noopener noreferrer" className="adm-btn adm-btn-solid mt-7">
+              {copy.follow} ↗
+            </a>
+            {/* the state of the sale, stamped across the ticket */}
+            <p className="adm-ticket-stamp">{label}</p>
+          </div>
+
+          <div className="adm-ticket-stub" aria-hidden="true">
+            <span className="adm-ticket-stub-label">{copy.juror}</span>
+            <span className="adm-barcode adm-barcode-v" />
+            <span className="adm-ticket-stub-no">Nº {face.serial}</span>
+          </div>
+          <span className="adm-ticket-sheen" aria-hidden="true" />
+        </div>
       </div>
     );
   }
@@ -171,7 +199,7 @@ function Sale({ copy, locale }: { copy: Copy; locale: "vi" | "en" }) {
         if (errors[n] || errors.form) setErrors(({ [n]: _gone, form: _f, ...rest }) => rest);
       }}
       noValidate
-      className="adm-card mx-auto grid max-w-5xl gap-10 p-6 sm:p-10 lg:grid-cols-2"
+      className="adm-panel mx-auto grid max-w-5xl gap-10 p-6 sm:p-10 lg:grid-cols-2"
       data-reveal
     >
       <div>
@@ -306,7 +334,7 @@ function Payment({ copy, order, tierName, onAgain }: { copy: Copy; order: Order;
   ];
 
   return (
-    <div className="adm-card mx-auto grid max-w-5xl gap-10 p-6 sm:p-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]" aria-live="polite">
+    <div className="adm-panel mx-auto grid max-w-5xl gap-10 p-6 sm:p-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]" aria-live="polite">
       <div className="mx-auto w-full max-w-[320px]">
         {/* QR codes need a light quiet zone to scan */}
         <div

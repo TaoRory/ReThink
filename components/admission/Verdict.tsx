@@ -18,6 +18,7 @@ export type VerdictCopy = {
   picked: string;
   note: string;
   cta: string;
+  ballot: string;
 };
 
 const KEY = "adm-verdict";
@@ -43,7 +44,7 @@ export function Verdict({ copy }: { copy: VerdictCopy }) {
   const chosen = copy.options.find((o) => o.key === pick);
 
   return (
-    <section id="verdict" className="adm-sec adm-verdict">
+    <section id="verdict" className="adm-sec adm-verdict adm-cols">
       <div className="adm-wrap text-center">
         <div data-reveal>
           <p className="adm-kicker">{copy.kicker}</p>
@@ -51,7 +52,7 @@ export function Verdict({ copy }: { copy: VerdictCopy }) {
           <p className="adm-lead mx-auto mt-5 max-w-2xl">{copy.lead}</p>
         </div>
 
-        <div className="mx-auto mt-10 w-[min(70vw,420px)]" aria-hidden="true">
+        <div className="adm-verdict-scales mx-auto mt-10 w-[min(78vw,520px)]" aria-hidden="true">
           <div
             className="adm-verdict-beam"
             style={{ transform: `rotate(${pick ? TILT[pick] : 0}deg)` }}
@@ -71,10 +72,14 @@ export function Verdict({ copy }: { copy: VerdictCopy }) {
                 role="radio"
                 aria-checked={on}
                 onClick={() => choose(o.key)}
-                className={`adm-verdict-opt adm-card p-6 text-left ${on ? "is-on" : ""}`}
+                className={`adm-verdict-opt adm-ballot text-left ${on ? "is-on" : ""}`}
               >
-                <span className="adm-serif block text-4xl text-[color:var(--adm-pink)]">{o.key}</span>
-                <span className="mt-2 block font-semibold text-white">{o.name}</span>
+                <span className="adm-ballot-head">
+                  <span>{copy.ballot}</span>
+                  <span className="adm-ballot-mark" aria-hidden="true" />
+                </span>
+                <span className="adm-ballot-key adm-serif">{o.key}</span>
+                <span className="mt-3 block text-lg font-semibold leading-snug text-white">{o.name}</span>
                 {o.gloss && <span className="mt-1 block text-sm text-[color:var(--adm-text-2)]">{o.gloss}</span>}
               </button>
             );

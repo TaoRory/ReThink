@@ -25,6 +25,11 @@ Plan đã được owner duyệt ngày 28/11/2026. Tick ô khi xong và ghi comm
 - [x] 4. Bán vé: `components/admission/Tickets.tsx` + `lib/vietqr.ts` (VietQR tạo trên trình duyệt, CRC đã kiểm), `docs/admission-sheet.gs`, `docs/admission-tickets.md`, server giả `scripts/mock-admission-sheet.mjs`.
   - Đã test trọn luồng với server giả: lỗi trống/sai, giới hạn số vé theo ghế, đặt thành công + QR, giữ đơn khi tải lại, trùng email, tranh ghế, mất mạng. **Chưa quét QR bằng app ngân hàng thật** — owner làm khi có tài khoản.
 - [x] 5. Hoàn thiện: điện thoại, giảm chuyển động, hiệu năng (CPU ×4), `npm run check:adm`, link menu (thế chỗ Halloween) + chân trang, OG.
+- [x] 5b. Vòng góp ý 28/11 của owner (hero ổn; phần dưới "box basic, chưa ra chất phiên toà"):
+  - Hero chỉ còn tên sự kiện + format + gợi ý cuộn (bỏ dòng ngày và hai nút; nút Mua vé ở header).
+  - Linh thiếu tay: file SVG của designer không có cánh tay trên → vẽ bù trong `scripts/optimize-admission.mjs` theo màu lấy từ avatar.
+  - Ngôn ngữ chung cho mọi khối: viền ánh cầu vồng (từ tia sáng trong KV), ảnh KV trên mặt vật thể, chi tiết in ấn (mã vạch, số, dấu).
+  - Jury Card thành thẻ đeo cổ có dây; tờ hồ sơ có kẹp giấy, dòng bôi đen "niêm phong"; chặng 90 phút có mốc phút; 4 điểm nhấn mang ảnh KV; lá phiếu A/B/C; phần vé là một tấm vé có cuống.
 - [ ] 6. Owner cài Sheet + cung cấp thông tin vé → `status: "open"`.
 
 ## Luật

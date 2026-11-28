@@ -9,7 +9,7 @@
  * The two side eyes are real vectors and are inlined as React SVG instead.
  */
 import sharp from "sharp";
-import { mkdirSync, statSync } from "node:fs";
+import { mkdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
 const KV = "../TheAdmission/KV";
@@ -28,13 +28,26 @@ const JOBS = [
   ["rethink-flying-papers-right.svg", "papers-right.webp", 1100, 74],
 ];
 
+/**
+ * The character file has the forearms and hands but not the UPPER arms the
+ * avatar shows (pale grey, sleeve hem to elbow). They are drawn in here, behind
+ * the body, in the colour sampled from Avatar.png (#9a9a95 → #898985).
+ */
+const UPPER_ARMS =
+  '<defs><linearGradient id="adm-arm" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#9a9a95"/><stop offset="1" stop-color="#898985"/></linearGradient></defs>' +
+  // the top edge follows the slanted sleeve hem, so no grey shows above it
+  '<polygon points="20,541 100,557 132,557 132,828 20,828" fill="url(#adm-arm)"/>' +
+  '<polygon points="495,541 415,557 383,557 383,828 495,828" fill="url(#adm-arm)"/>';
+const PATCH = { "rethink-character-silhouette.svg": (svg) => svg.replace(/(<svg[^>]*>)/, `$1${UPPER_ARMS}`) };
+
 let total = 0;
 for (const [src, out, width, q] of JOBS) {
   const file = path.join(OUT, out);
   // density high enough that the render is at least `width` px before downscale
   const meta = await sharp(path.join(KV, src)).metadata();
   const density = Math.min(400, Math.ceil((72 * width) / (meta.width || width)) * 1.5);
-  const info = await sharp(path.join(KV, src), { density, limitInputPixels: false })
+  const input = PATCH[src] ? Buffer.from(PATCH[src](readFileSync(path.join(KV, src), "utf8"))) : path.join(KV, src);
+  const info = await sharp(input, { density, limitInputPixels: false })
     .resize({ width, withoutEnlargement: false })
     .webp({ quality: q, alphaQuality: 85, effort: 5 })
     .toFile(file);

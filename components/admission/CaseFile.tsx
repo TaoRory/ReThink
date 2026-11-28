@@ -18,7 +18,17 @@ export type CaseCopy = {
   lead: string;
   steps: { no: string; title: string; text: string }[];
   stamp: string;
+  fileLabel: string;
+  sealed: string;
 };
+
+/** widths of the blacked-out lines on each sheet: what the court has not opened yet */
+const REDACT = [
+  [92, 74, 86, 60, 81],
+  [88, 95, 62, 79, 70],
+  [80, 68, 90, 73, 55],
+  [94, 58, 76, 88, 64],
+];
 
 /** where each sheet comes to rest (deg), like papers dropped on a desk */
 const REST = [-2.5, 1.8, -1.2, 2.4];
@@ -81,7 +91,7 @@ export function CaseFile({ copy }: { copy: CaseCopy }) {
 
   return (
     <section ref={root} id="case" className="adm-case scroll-mt-16">
-      <div className="adm-case-stage">
+      <div className="adm-case-stage adm-cols">
         <div className="adm-case-track">
           <div className="adm-case-intro">
             <p className="adm-kicker">{copy.kicker}</p>
@@ -95,15 +105,29 @@ export function CaseFile({ copy }: { copy: CaseCopy }) {
           <ol className="adm-case-list">
             {copy.steps.map((s, i) => (
               <li key={s.no} className="adm-case-sheet adm-sheet" style={{ rotate: `${REST[i]}deg` }}>
-                <div className="flex items-start justify-between gap-4">
-                  <p className="adm-serif text-6xl leading-none text-[#2a2f8f]">{s.no}</p>
-                  <p className="pt-2 text-[10px] font-bold uppercase tracking-[0.3em] text-[#4a4f7a]">The Admission · E{s.no}</p>
+                <span className="adm-clip" aria-hidden="true" />
+                <div className="adm-sheet-head">
+                  <span>Social Court · The Admission</span>
+                  <span>
+                    {copy.fileLabel} {s.no}/{String(copy.steps.length).padStart(2, "0")}
+                  </span>
                 </div>
-                <h3 className="adm-serif mt-6 text-3xl italic leading-tight">{s.title}</h3>
-                <p className="mt-4 text-base leading-relaxed text-[#2b2e55]">{s.text}</p>
-                {i === 2 && (
-                  <p className="adm-stamp mt-6 text-sm">{copy.stamp}</p>
-                )}
+                <p className="adm-sheet-no adm-serif" aria-hidden="true">
+                  {s.no}
+                </p>
+                <h3 className="adm-serif relative mt-8 text-3xl italic leading-tight">{s.title}</h3>
+                <p className="relative mt-4 text-base leading-relaxed text-[#2b2e55]">{s.text}</p>
+                {/* the rest of the page is blacked out: it is opened in court */}
+                <div className="adm-redact" aria-hidden="true">
+                  {REDACT[i % REDACT.length].map((w, k) => (
+                    <span key={k} style={{ width: `${w}%` }} />
+                  ))}
+                </div>
+                <p className="adm-sheet-foot">
+                  <span className="adm-sheet-lock" aria-hidden="true" />
+                  {copy.sealed}
+                </p>
+                {i === 2 && <p className="adm-stamp text-sm">{copy.stamp}</p>}
               </li>
             ))}
           </ol>

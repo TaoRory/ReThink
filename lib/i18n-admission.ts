@@ -24,7 +24,8 @@ export type AdmissionCopy = {
 
   summons: {
     kicker: string;
-    heading: string;
+    /** the heading, one entry per line (each line rises on its own) */
+    headingLines: string[];
     body: string;
     cardTitle: string;
     cardRows: { format: string; duration: string; date: string; time: string; venue: string };
@@ -92,7 +93,7 @@ const vi: AdmissionCopy = {
 
   summons: {
     kicker: "Lệnh triệu tập",
-    heading: "Bạn được triệu tập làm bồi thẩm đoàn.",
+    headingLines: ["Bạn được triệu tập", "làm bồi thẩm đoàn."],
     // brief, "Concept của chương trình"
     body: "Khán giả đóng vai bồi thẩm đoàn, xem xét một vụ gian lận tuyển sinh đại học thông qua các video tái hiện, tài liệu bằng chứng, tranh luận trực tiếp và những lần bỏ phiếu.",
     cardTitle: "Jury Card",
@@ -197,7 +198,7 @@ const en: AdmissionCopy = {
 
   summons: {
     kicker: "Summons",
-    heading: "You are called to serve on the jury.",
+    headingLines: ["You are called", "to serve on the jury."],
     body: "The audience sits as the jury, weighing a university admissions-fraud case through re-enacted videos, documentary evidence, live argument and a series of votes.",
     cardTitle: "Jury Card",
     cardRows: { format: "Format", duration: "Length", date: "Date", time: "Time", venue: "Venue" },

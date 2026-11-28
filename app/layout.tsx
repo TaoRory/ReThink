@@ -37,6 +37,8 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html
+      // /theadmission marks <html data-adm-motion> before hydration
+      suppressHydrationWarning
       lang="vi"
       className={`${displayFont.variable} ${bodyFont.variable}`}
     >

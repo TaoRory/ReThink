@@ -20,7 +20,8 @@ Plan đã được owner duyệt ngày 28/11/2026. Tick ô khi xong và ghi comm
 ## Tiến độ
 - [x] 1. Khung: route vi/en, theme, header, config, copy, tài nguyên.
 - [x] 2. Hero "Con mắt": KV dựng lại thành lớp, mắt bên nhìn theo chuột, cuộn để lao vào con ngươi, mí mắt mở lúc vào trang. **→ chờ owner xem ở localhost.**
-- [ ] 3. Các cảnh cuộn: Lệnh triệu tập (Jury Card lật), Hồ sơ vụ án (cuộn ngang, đóng dấu Red Flag), Cán cân (hai câu hỏi), 90 phút (đồng hồ), Điểm nhấn, Phán quyết của bạn (tương tác, lưu trên máy).
+- [x] 3. Các cảnh cuộn: Lệnh triệu tập (Jury Card lật), Hồ sơ vụ án (cuộn ngang, đóng dấu Red Flag), Cán cân (hai câu hỏi), 90 phút (đồng hồ + thanh tiến độ trên điện thoại), Điểm nhấn (mắt nhìn theo), Phán quyết của bạn (tương tác, lưu trên máy).
+  - Layout cao (hồ sơ, cán cân) bật bằng cờ `data-adm-motion` trên `<html>` đặt trước khi vẽ → không nhảy trang khi GSAP tải xong. Đo CPU ×4: trung vị 17ms/khung, 1/850 khung > 50ms.
 - [ ] 4. Bán vé: giao diện + VietQR, `docs/admission-sheet.gs`, `docs/admission-tickets.md`.
 - [ ] 5. Hoàn thiện: điện thoại, giảm chuyển động, hiệu năng (CPU ×4), `npm run check:adm`, link menu/chân trang, OG.
 - [ ] 6. Owner cài Sheet + cung cấp thông tin vé → `status: "open"`.

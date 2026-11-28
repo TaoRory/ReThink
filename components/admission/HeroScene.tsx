@@ -176,9 +176,15 @@ export function HeroScene({ copy }: { copy: HeroCopy }) {
           <Image src="/theadmission/bird-right.webp" alt="" width={320} height={263} sizes="14vw" className="adm-bob-2" />
         </div>
 
-        <span className="adm-layer adm-glint adm-twinkle" aria-hidden="true" style={{ left: "38%", top: "34%" }} />
-        <span className="adm-layer adm-glint adm-twinkle" aria-hidden="true" style={{ left: "58%", top: "62%", animationDelay: "-1.4s" }} />
-        <span className="adm-layer adm-glint adm-twinkle" aria-hidden="true" style={{ left: "47%", top: "47%", animationDelay: "-2.3s" }} />
+        <span className="adm-layer adm-glint" aria-hidden="true" style={{ left: "38%", top: "34%" }}>
+          <span className="adm-glint-ray adm-twinkle" />
+        </span>
+        <span className="adm-layer adm-glint" aria-hidden="true" style={{ left: "58%", top: "62%" }}>
+          <span className="adm-glint-ray adm-twinkle" style={{ animationDelay: "-1.4s" }} />
+        </span>
+        <span className="adm-layer adm-glint" aria-hidden="true" style={{ left: "47%", top: "47%" }}>
+          <span className="adm-glint-ray adm-twinkle" style={{ animationDelay: "-2.3s" }} />
+        </span>
 
         <div className="adm-layer adm-linh" aria-hidden="true">
           <Image src="/theadmission/linh.webp" alt="" width={420} height={1341} priority sizes="30vw" />

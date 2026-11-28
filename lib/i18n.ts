@@ -38,6 +38,7 @@ export const dict = {
     nav: {
       about: "Về ReThink",
       halloween: "Halloween 2026",
+      admission: "The Admission",
       tedx: "TEDx VinUniversity",
       join: "Gia nhập Gen 5",
       menu: "Mở menu",
@@ -57,6 +58,7 @@ export const dict = {
       tedx: "TEDx VinUniversity",
       join: "Tuyển thành viên Gen 5",
       halloween: "Halloween 2026",
+      admission: "The Admission",
       game: "Game — Club Fair",
       fb: "Facebook — ReThink",
       tedxSite: "TEDx 2026 — The Limitless Decade",
@@ -594,6 +596,7 @@ export const dict = {
     nav: {
       about: "About ReThink",
       halloween: "Halloween 2026",
+      admission: "The Admission",
       tedx: "TEDx VinUniversity",
       join: "Join Gen 5",
       menu: "Open menu",
@@ -613,6 +616,7 @@ export const dict = {
       tedx: "TEDx VinUniversity",
       join: "Join Gen 5",
       halloween: "Halloween 2026",
+      admission: "The Admission",
       game: "Game — Club Fair",
       fb: "Facebook — ReThink",
       tedxSite: "TEDx 2026 — The Limitless Decade",

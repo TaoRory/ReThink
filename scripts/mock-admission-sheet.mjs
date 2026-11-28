@@ -1,0 +1,67 @@
+/*
+ * Local stand-in for docs/admission-sheet.gs, so the ticket flow can be tested
+ * without writing to the real Sheet. Same API, in memory, CORS open.
+ *   node scripts/mock-admission-sheet.mjs [port=4011]
+ * Build the site against it:
+ *   NEXT_PUBLIC_ADM_FORM_URL=http://localhost:4011 npm run build
+ * (and give lib/admission-config.ts a test tier + bank, locally only).
+ * GET /orders lists what was "written".
+ */
+import http from "node:http";
+
+const PORT = Number(process.argv[2] || 4011);
+const TIERS = { standard: { price: 100000, capacity: 5 }, supporter: { price: 200000, capacity: 2 } };
+const MAX_PER_ORDER = 4;
+const EMAIL_RE = /^[^\s@,;<>()]+@[^\s@,;<>()]+\.[a-z]{2,}$/i;
+const PHONE_RE = /^0(3[2-9]|5[25689]|7[06-9]|8[1-9]|9[0-46-9])\d{7}$/;
+const orders = [];
+
+const left = () =>
+  Object.fromEntries(
+    Object.entries(TIERS).map(([id, t]) => [
+      id,
+      t.capacity - orders.filter((o) => o.tier === id && o.status !== "cancelled").reduce((a, o) => a + o.qty, 0),
+    ]),
+  );
+
+const send = (res, obj) => {
+  res.writeHead(200, { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" });
+  res.end(JSON.stringify(obj));
+};
+
+http
+  .createServer((req, res) => {
+    const url = new URL(req.url, `http://localhost:${PORT}`);
+    if (req.method === "GET" && url.searchParams.get("action") === "availability") return send(res, { ok: true, open: true, left: left() });
+    if (req.method === "GET" && url.pathname === "/orders") return send(res, orders);
+    if (req.method === "POST") {
+      let body = "";
+      req.on("data", (c) => (body += c));
+      req.on("end", () => {
+        // a little latency, like the real script
+        setTimeout(() => {
+          try {
+            const d = JSON.parse(body);
+            if (d.website) return send(res, { ok: false, error: "bad_request" });
+            const tier = TIERS[d.tier];
+            const qty = Number(d.qty);
+            if (!tier || !Number.isInteger(qty) || qty < 1 || qty > MAX_PER_ORDER || !String(d.name || "").trim()) return send(res, { ok: false, error: "bad_request" });
+            const email = String(d.email || "").toLowerCase();
+            if (!EMAIL_RE.test(email)) return send(res, { ok: false, error: "email" });
+            if (!PHONE_RE.test(String(d.phone || ""))) return send(res, { ok: false, error: "phone" });
+            if (orders.some((o) => o.email === email && o.status === "pending")) return send(res, { ok: false, error: "pending" });
+            const l = left();
+            if (l[d.tier] < qty) return send(res, { ok: false, error: "soldout", left: l });
+            const order = "ADM" + String(orders.length + 1).padStart(4, "0");
+            orders.push({ order, tier: d.tier, qty, email, name: d.name, phone: d.phone, status: "pending", amount: tier.price * qty });
+            send(res, { ok: true, order, amount: tier.price * qty });
+          } catch {
+            send(res, { ok: false, error: "bad_request" });
+          }
+        }, 400);
+      });
+      return;
+    }
+    send(res, { ok: true });
+  })
+  .listen(PORT, () => console.log(`mock admission sheet on http://localhost:${PORT}`));

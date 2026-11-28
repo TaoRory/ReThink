@@ -7,6 +7,7 @@ import { FlowClock } from "./FlowClock";
 import { HeroScene } from "./HeroScene";
 import { LookingEyes } from "./LookingEyes";
 import { Summons } from "./Summons";
+import { Tickets } from "./Tickets";
 import { Verdict } from "./Verdict";
 import { Weighing } from "./Weighing";
 
@@ -18,8 +19,6 @@ const serif = Playfair_Display({
   variable: "--font-adm-serif",
   display: "swap",
 });
-
-const FACEBOOK = "https://www.facebook.com/rethink.vinuni";
 
 /**
  * The Admission — scroll story in scenes (docs/theadmission-plan.md):
@@ -106,20 +105,10 @@ export function AdmissionPage({ locale }: { locale: Locale }) {
 
       <Verdict copy={t.verdict} />
 
-      {/* ============ 8. TICKETS (the sale form comes in the next step) ============ */}
+      {/* ============ 8. TICKETS ============ */}
       <section id="tickets" className="adm-sec scroll-mt-16">
         <div className="adm-wrap">
-          <div className="adm-card mx-auto max-w-3xl p-8 text-center sm:p-12" data-reveal>
-            <p className="adm-kicker">{t.tickets.kicker}</p>
-            <h2 className="adm-h2 adm-serif mt-4">{t.tickets.heading}</h2>
-            <p className="mt-6 inline-block rounded-full border border-[color:var(--adm-pink)] px-4 py-1.5 text-xs font-bold uppercase tracking-[0.24em] text-[color:var(--adm-pink)]">
-              {ADMISSION.status === "soldout" ? t.tickets.soldout : ADMISSION.status === "closed" ? t.tickets.closed : t.tickets.soonBadge}
-            </p>
-            <p className="adm-lead mx-auto mt-6 max-w-xl">{t.tickets.soonBody}</p>
-            <a href={FACEBOOK} target="_blank" rel="noopener noreferrer" className="adm-btn adm-btn-line mt-8">
-              {t.tickets.follow} ↗
-            </a>
-          </div>
+          <Tickets copy={t.tickets} locale={locale} />
           <p className="mt-12 text-center text-sm text-[color:var(--adm-text-2)]">{t.credits}</p>
         </div>
       </section>

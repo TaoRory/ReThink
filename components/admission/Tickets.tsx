@@ -1,0 +1,363 @@
+"use client";
+
+import qrcode from "qrcode-generator";
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { ADM_FORM_URL, ADMISSION, vnd } from "@/lib/admission-config";
+import type { AdmissionCopy } from "@/lib/i18n-admission";
+import { normalizePhone } from "@/lib/halloween-games";
+import { vietQrPayload } from "@/lib/vietqr";
+
+/**
+ * Scene 8 — tickets. Sale model (docs/admission-tickets.md):
+ *  1. pick a ticket type + number of seats, give name / email / phone
+ *  2. the order is POSTed to the Google Apps Script (docs/admission-sheet.gs),
+ *     which re-checks the price and the seats under a lock, writes a
+ *     "waiting for payment" row and answers with an order code
+ *  3. the page shows a VietQR with the amount and the order code as transfer
+ *     note (built here, lib/vietqr.ts)
+ *  4. the organisers tick "paid" in the Sheet → the script emails the tickets.
+ * Until ADMISSION.status is "open", the bank account and the script URL are
+ * set, and at least one tier exists, this shows the "on sale soon" card.
+ */
+
+type Copy = AdmissionCopy["tickets"];
+type Order = { order: string; amount: number; email: string; tier: string; qty: number };
+
+const FACEBOOK = "https://www.facebook.com/rethink.vinuni";
+const ORDER_KEY = "adm-order";
+const EMAIL_RE = /^[^\s@,;<>()]+@[^\s@,;<>()]+\.[a-z]{2,}$/i;
+
+export function Tickets({ copy, locale }: { copy: Copy; locale: "vi" | "en" }) {
+  const open =
+    ADMISSION.status === "open" && !!ADM_FORM_URL && ADMISSION.tiers.length > 0 && !!ADMISSION.bank;
+
+  if (!open) {
+    const label =
+      ADMISSION.status === "soldout" ? copy.soldout : ADMISSION.status === "closed" ? copy.closed : copy.soonBadge;
+    return (
+      <div className="adm-card mx-auto max-w-3xl p-8 text-center sm:p-12" data-reveal>
+        <p className="adm-kicker">{copy.kicker}</p>
+        <h2 className="adm-h2 adm-serif mt-4">{copy.heading}</h2>
+        <p className="mt-6 inline-block rounded-full border border-[color:var(--adm-pink)] px-4 py-1.5 text-xs font-bold uppercase tracking-[0.24em] text-[color:var(--adm-pink)]">
+          {label}
+        </p>
+        {ADMISSION.status === "soon" && <p className="adm-lead mx-auto mt-6 max-w-xl">{copy.soonBody}</p>}
+        <a href={FACEBOOK} target="_blank" rel="noopener noreferrer" className="adm-btn adm-btn-line mt-8">
+          {copy.follow} ↗
+        </a>
+      </div>
+    );
+  }
+  return <Sale copy={copy} locale={locale} />;
+}
+
+function Sale({ copy, locale }: { copy: Copy; locale: "vi" | "en" }) {
+  const tiers = ADMISSION.tiers;
+  const [tierId, setTierId] = useState(tiers[0].id);
+  const [qty, setQty] = useState(1);
+  const [left, setLeft] = useState<Record<string, number> | null>(null);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [status, setStatus] = useState<"idle" | "sending">("idle");
+  const [order, setOrder] = useState<Order | null>(null);
+
+  const tier = tiers.find((t) => t.id === tierId) ?? tiers[0];
+  const leftFor = (id: string) => (left ? Math.max(0, left[id] ?? 0) : null);
+  const maxQty = Math.max(1, Math.min(ADMISSION.maxPerOrder, leftFor(tier.id) ?? ADMISSION.maxPerOrder));
+
+  const loadLeft = useCallback(async () => {
+    try {
+      const res = await fetch(`${ADM_FORM_URL}${ADM_FORM_URL.includes("?") ? "&" : "?"}action=availability`);
+      const json = await res.json();
+      if (json?.ok && json.left) setLeft(json.left as Record<string, number>);
+      // the organisers paused sales in the sheet script (SALES_OPEN = false)
+      if (json?.ok && json.open === false) setErrors({ form: copy.errClosed });
+    } catch {
+      /* no counts: the script still refuses an order that does not fit */
+    }
+  }, [copy.errClosed]);
+
+  useEffect(() => {
+    void loadLeft();
+    try {
+      const saved = localStorage.getItem(ORDER_KEY);
+      if (saved) setOrder(JSON.parse(saved) as Order);
+    } catch {}
+  }, [loadLeft]);
+
+  // a smaller stock can make the chosen number too big
+  useEffect(() => {
+    if (qty > maxQty) setQty(maxQty);
+  }, [qty, maxQty]);
+
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (status === "sending") return;
+    const fd = new FormData(e.currentTarget);
+    const v = (k: string) => String(fd.get(k) ?? "").trim();
+    const errs: Record<string, string> = {};
+    if (!v("name")) errs.name = copy.errRequired;
+    if (!v("email")) errs.email = copy.errRequired;
+    else if (!EMAIL_RE.test(v("email"))) errs.email = copy.errEmail;
+    const phone = normalizePhone(v("phone"));
+    if (!v("phone")) errs.phone = copy.errRequired;
+    else if (!phone) errs.phone = copy.errPhone;
+    const available = leftFor(tier.id);
+    if (available !== null && qty > available) errs.form = copy.errSoldNow;
+    setErrors(errs);
+    if (Object.keys(errs).length) return;
+
+    setStatus("sending");
+    try {
+      const res = await fetch(ADM_FORM_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" }, // a "simple" request: no CORS preflight
+        body: JSON.stringify({
+          tier: tier.id,
+          qty,
+          name: v("name"),
+          email: v("email"),
+          phone,
+          website: v("website"), // honeypot: people never see this field
+          locale,
+          at: new Date().toISOString(),
+        }),
+      });
+      const json = await res.json();
+      if (json?.ok) {
+        const o: Order = { order: String(json.order), amount: Number(json.amount), email: v("email"), tier: tier.id, qty };
+        setOrder(o);
+        try {
+          localStorage.setItem(ORDER_KEY, JSON.stringify(o));
+        } catch {}
+      } else if (json?.error === "soldout") {
+        if (json.left) setLeft(json.left as Record<string, number>);
+        else void loadLeft();
+        setErrors({ form: copy.errSoldNow });
+      } else if (json?.error === "email") setErrors({ email: copy.errEmail });
+      else if (json?.error === "phone") setErrors({ phone: copy.errPhone });
+      else if (json?.error === "pending") setErrors({ form: copy.errTooMany });
+      else if (json?.error === "closed") setErrors({ form: copy.errClosed });
+      else setErrors({ form: copy.errNetwork });
+    } catch {
+      setErrors({ form: copy.errNetwork });
+    } finally {
+      setStatus("idle");
+    }
+  };
+
+  if (order) {
+    return (
+      <Payment
+        copy={copy}
+        order={order}
+        tierName={tiers.find((t) => t.id === order.tier)?.name[locale] ?? order.tier}
+        onAgain={() => {
+          setOrder(null);
+          try {
+            localStorage.removeItem(ORDER_KEY);
+          } catch {}
+          void loadLeft();
+        }}
+      />
+    );
+  }
+
+  return (
+    <form
+      onSubmit={submit}
+      // a field's error goes away as soon as it is edited
+      onInput={(e) => {
+        const n = (e.target as HTMLInputElement).name;
+        if (errors[n] || errors.form) setErrors(({ [n]: _gone, form: _f, ...rest }) => rest);
+      }}
+      noValidate
+      className="adm-card mx-auto grid max-w-5xl gap-10 p-6 sm:p-10 lg:grid-cols-2"
+      data-reveal
+    >
+      <div>
+        <p className="adm-kicker">{copy.kicker}</p>
+        <h2 className="adm-serif mt-4 text-[clamp(2rem,3.4vw,2.9rem)] leading-tight">{copy.heading}</h2>
+
+        <fieldset className="mt-8">
+          <legend className="text-xs font-semibold uppercase tracking-[0.24em] text-[color:var(--adm-cyan)]">{copy.tierLegend}</legend>
+          <div className="mt-3 grid gap-3">
+            {tiers.map((t) => {
+              const l = leftFor(t.id);
+              const out = l === 0;
+              return (
+                <label key={t.id} className={`adm-tier ${tierId === t.id ? "is-on" : ""} ${out ? "is-out" : ""}`}>
+                  <input
+                    type="radio"
+                    name="tier"
+                    value={t.id}
+                    checked={tierId === t.id}
+                    disabled={out}
+                    onChange={() => setTierId(t.id)}
+                    className="sr-only"
+                  />
+                  <span className="flex items-baseline justify-between gap-4">
+                    <span className="font-semibold text-white">{t.name[locale]}</span>
+                    <span className="adm-serif text-xl text-[color:var(--adm-pink)]">{vnd(t.price)}</span>
+                  </span>
+                  {t.note[locale] && <span className="mt-1 block text-sm text-[color:var(--adm-text-2)]">{t.note[locale]}</span>}
+                  <span className="mt-2 block text-xs font-semibold uppercase tracking-[0.18em] text-[color:var(--adm-cyan)]">
+                    {l === null ? copy.leftLoading : out ? copy.tierSoldout : copy.left.replace("{n}", String(l))}
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
+
+        <div className="mt-6 flex items-center justify-between gap-6">
+          <span className="text-xs font-semibold uppercase tracking-[0.24em] text-[color:var(--adm-cyan)]">{copy.qty}</span>
+          <div className="flex items-center gap-2">
+            <button type="button" className="adm-step" aria-label={copy.qtyLess} disabled={qty <= 1} onClick={() => setQty((q) => Math.max(1, q - 1))}>
+              −
+            </button>
+            <output className="adm-serif w-10 text-center text-2xl text-white" aria-live="polite">
+              {qty}
+            </output>
+            <button type="button" className="adm-step" aria-label={copy.qtyMore} disabled={qty >= maxQty} onClick={() => setQty((q) => Math.min(maxQty, q + 1))}>
+              +
+            </button>
+          </div>
+        </div>
+        <div className="mt-6 flex items-baseline justify-between border-t border-white/15 pt-5">
+          <span className="text-sm font-semibold uppercase tracking-[0.2em] text-[color:var(--adm-text-2)]">{copy.total}</span>
+          <span className="adm-serif text-3xl text-white">{vnd(tier.price * qty)}</span>
+        </div>
+      </div>
+
+      <div className="grid content-start gap-5">
+        <Field name="name" label={copy.name} autoComplete="name" error={errors.name} />
+        <Field name="email" label={copy.email} type="email" autoComplete="email" hint={copy.emailHint} error={errors.email} />
+        <Field name="phone" label={copy.phone} type="tel" autoComplete="tel" inputMode="tel" error={errors.phone} />
+        {/* honeypot — hidden from people and from assistive tech */}
+        <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+          <label>
+            Website <input name="website" tabIndex={-1} autoComplete="off" />
+          </label>
+        </div>
+        {errors.form && (
+          <p role="alert" className="rounded-xl border border-[color:var(--adm-pink)]/50 bg-[color:var(--adm-pink)]/10 px-4 py-3 text-sm text-white">
+            {errors.form}
+          </p>
+        )}
+        <button type="submit" className="adm-btn adm-btn-solid w-full" disabled={status === "sending"}>
+          {status === "sending" ? copy.sending : `${copy.submit} · ${vnd(tier.price * qty)}`}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+function Field({
+  name,
+  label,
+  error,
+  hint,
+  ...rest
+}: { name: string; label: string; error?: string; hint?: string } & React.InputHTMLAttributes<HTMLInputElement>) {
+  const id = `adm-f-${name}`;
+  return (
+    <div>
+      <label htmlFor={id} className="text-xs font-semibold uppercase tracking-[0.24em] text-[color:var(--adm-cyan)]">
+        {label}
+      </label>
+      <input
+        id={id}
+        name={name}
+        className="adm-input mt-2"
+        aria-invalid={!!error}
+        aria-describedby={error ? `${id}-err` : hint ? `${id}-hint` : undefined}
+        {...rest}
+      />
+      {hint && !error && (
+        <p id={`${id}-hint`} className="mt-1.5 text-sm text-[color:var(--adm-text-2)]">
+          {hint}
+        </p>
+      )}
+      {error && (
+        <p id={`${id}-err`} className="mt-1.5 text-sm text-[color:var(--adm-pink)]">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function Payment({ copy, order, tierName, onAgain }: { copy: Copy; order: Order; tierName: string; onAgain: () => void }) {
+  const bank = ADMISSION.bank!;
+  const svg = useMemo(() => {
+    const qr = qrcode(0, "M");
+    qr.addData(vietQrPayload({ bin: bank.bin, account: bank.account, amount: order.amount, memo: order.order }));
+    qr.make();
+    return qr.createSvgTag({ cellSize: 4, margin: 3, scalable: true });
+  }, [bank, order]);
+
+  const rows: [string, string, boolean][] = [
+    [copy.order, order.order, true],
+    [copy.amount, vnd(order.amount), false],
+    [copy.memo, order.order, true],
+    [copy.bank, bank.bankName, false],
+    [copy.account, bank.account, true],
+    [copy.holder, bank.holder, false],
+  ];
+
+  return (
+    <div className="adm-card mx-auto grid max-w-5xl gap-10 p-6 sm:p-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]" aria-live="polite">
+      <div className="mx-auto w-full max-w-[320px]">
+        {/* QR codes need a light quiet zone to scan */}
+        <div
+          role="img"
+          aria-label={copy.qrAlt.replace("{order}", order.order)}
+          className="adm-qr rounded-2xl bg-white p-3"
+          dangerouslySetInnerHTML={{ __html: svg }}
+        />
+        <p className="mt-3 text-center text-sm text-[color:var(--adm-text-2)]">
+          {tierName} × {order.qty}
+        </p>
+      </div>
+      <div>
+        <p className="adm-kicker">{copy.kicker}</p>
+        <h2 className="adm-serif mt-3 text-3xl sm:text-4xl">{copy.payTitle}</h2>
+        <p className="adm-lead mt-4">{copy.payLead}</p>
+        <dl className="mt-6 grid gap-3">
+          {rows.map(([k, v, copyable]) => (
+            <div key={k} className="flex items-center justify-between gap-4 border-b border-white/10 pb-3">
+              <dt className="text-xs font-semibold uppercase tracking-[0.2em] text-[color:var(--adm-cyan)]">{k}</dt>
+              <dd className="flex items-center gap-3 text-right font-semibold text-white">
+                <span>{v}</span>
+                {copyable && <CopyButton text={v} copy={copy} />}
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <p className="mt-6 text-sm leading-relaxed text-[color:var(--adm-text-2)]">{copy.after.replace("{email}", order.email)}</p>
+        <button type="button" onClick={onAgain} className="adm-btn adm-btn-line mt-6">
+          {copy.again}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function CopyButton({ text, copy }: { text: string; copy: Copy }) {
+  const [done, setDone] = useState(false);
+  return (
+    <button
+      type="button"
+      className="adm-copy"
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(text);
+          setDone(true);
+          setTimeout(() => setDone(false), 1600);
+        } catch {}
+      }}
+    >
+      {done ? copy.copied : copy.copy}
+    </button>
+  );
+}

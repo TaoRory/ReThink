@@ -22,8 +22,9 @@ Plan đã được owner duyệt ngày 28/11/2026. Tick ô khi xong và ghi comm
 - [x] 2. Hero "Con mắt": KV dựng lại thành lớp, mắt bên nhìn theo chuột, cuộn để lao vào con ngươi, mí mắt mở lúc vào trang. **→ chờ owner xem ở localhost.**
 - [x] 3. Các cảnh cuộn: Lệnh triệu tập (Jury Card lật), Hồ sơ vụ án (cuộn ngang, đóng dấu Red Flag), Cán cân (hai câu hỏi), 90 phút (đồng hồ + thanh tiến độ trên điện thoại), Điểm nhấn (mắt nhìn theo), Phán quyết của bạn (tương tác, lưu trên máy).
   - Layout cao (hồ sơ, cán cân) bật bằng cờ `data-adm-motion` trên `<html>` đặt trước khi vẽ → không nhảy trang khi GSAP tải xong. Đo CPU ×4: trung vị 17ms/khung, 1/850 khung > 50ms.
-- [ ] 4. Bán vé: giao diện + VietQR, `docs/admission-sheet.gs`, `docs/admission-tickets.md`.
-- [ ] 5. Hoàn thiện: điện thoại, giảm chuyển động, hiệu năng (CPU ×4), `npm run check:adm`, link menu/chân trang, OG.
+- [x] 4. Bán vé: `components/admission/Tickets.tsx` + `lib/vietqr.ts` (VietQR tạo trên trình duyệt, CRC đã kiểm), `docs/admission-sheet.gs`, `docs/admission-tickets.md`, server giả `scripts/mock-admission-sheet.mjs`.
+  - Đã test trọn luồng với server giả: lỗi trống/sai, giới hạn số vé theo ghế, đặt thành công + QR, giữ đơn khi tải lại, trùng email, tranh ghế, mất mạng. **Chưa quét QR bằng app ngân hàng thật** — owner làm khi có tài khoản.
+- [x] 5. Hoàn thiện: điện thoại, giảm chuyển động, hiệu năng (CPU ×4), `npm run check:adm`, link menu (thế chỗ Halloween) + chân trang, OG.
 - [ ] 6. Owner cài Sheet + cung cấp thông tin vé → `status: "open"`.
 
 ## Luật

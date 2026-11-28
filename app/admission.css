@@ -910,3 +910,80 @@
     animation: none;
   }
 }
+
+/* --- 8. tickets --- */
+.adm-input {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  border-radius: 12px;
+  border: 1px solid rgba(201, 167, 255, 0.35);
+  background: rgba(5, 6, 31, 0.6);
+  padding: 0.7rem 1rem;
+  font-size: 16px; /* 16px: iOS does not zoom into the field */
+  color: #fff;
+  transition: border-color 0.2s ease;
+}
+.adm-input:focus {
+  outline: none;
+  border-color: var(--adm-cyan);
+  box-shadow: 0 0 0 3px rgba(104, 223, 255, 0.25);
+}
+.adm-input[aria-invalid="true"] {
+  border-color: var(--adm-pink);
+}
+.adm-tier {
+  display: block;
+  cursor: pointer;
+  border-radius: 14px;
+  border: 1px solid rgba(201, 167, 255, 0.28);
+  padding: 14px 16px;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.adm-tier:hover {
+  border-color: rgba(104, 223, 255, 0.6);
+}
+.adm-tier.is-on {
+  border-color: var(--adm-pink);
+  background: rgba(247, 166, 255, 0.1);
+}
+.adm-tier.is-out {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.adm-tier:has(input:focus-visible) {
+  outline: 2px solid var(--adm-cyan);
+  outline-offset: 2px;
+}
+.adm-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(238, 240, 255, 0.4);
+  font-size: 20px;
+  color: #fff;
+}
+.adm-step:disabled {
+  opacity: 0.35;
+}
+.adm-copy {
+  min-height: 32px;
+  border-radius: 999px;
+  border: 1px solid rgba(104, 223, 255, 0.5);
+  padding: 2px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--adm-cyan);
+}
+.adm-qr svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.adm-btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}

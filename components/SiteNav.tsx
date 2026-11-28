@@ -85,7 +85,13 @@ export function SiteNav() {
             </Link>
           )}
 
-          {!adm && (
+          {/* the current event takes the slot; Halloween (past) stays in the footer */}
+          {!hlw && !adm && (
+            <Link href={localePath(locale, "/theadmission")} className={linkCls(false)}>
+              {t.admission}
+            </Link>
+          )}
+          {hlw && (
             <Link
               href={localePath(locale, "/halloween")}
               className={linkCls(bare.startsWith("/halloween"))}
@@ -192,11 +198,11 @@ export function SiteNav() {
           </Link>
 
           <Link
-            href={localePath(locale, "/halloween")}
+            href={localePath(locale, "/theadmission")}
             onClick={() => setOpen(false)}
             className="block py-3 text-sm font-medium tracking-[0.14em] uppercase text-pearl-100/80"
           >
-            {t.halloween}
+            {t.admission}
           </Link>
 
           <button

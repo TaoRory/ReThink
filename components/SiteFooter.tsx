@@ -44,6 +44,11 @@ export function SiteFooter() {
                 </Link>
               </li>
               <li>
+                <Link className="hover:text-pearl-100" href={localePath(locale, "/theadmission")}>
+                  {t.admission}
+                </Link>
+              </li>
+              <li>
                 <Link className="hover:text-pearl-100" href={localePath(locale, "/halloween")}>
                   {t.halloween}
                 </Link>

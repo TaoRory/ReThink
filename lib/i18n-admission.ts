@@ -70,6 +70,42 @@ export type AdmissionCopy = {
     follow: string;
     soldout: string;
     closed: string;
+    /** the open sale */
+    tierLegend: string;
+    left: string;
+    leftLoading: string;
+    tierSoldout: string;
+    qty: string;
+    qtyLess: string;
+    qtyMore: string;
+    total: string;
+    name: string;
+    email: string;
+    emailHint: string;
+    phone: string;
+    submit: string;
+    sending: string;
+    errRequired: string;
+    errEmail: string;
+    errPhone: string;
+    errSoldNow: string;
+    errTooMany: string;
+    errClosed: string;
+    errNetwork: string;
+    /** after the order is recorded */
+    payTitle: string;
+    payLead: string;
+    order: string;
+    amount: string;
+    memo: string;
+    bank: string;
+    account: string;
+    holder: string;
+    copy: string;
+    copied: string;
+    qrAlt: string;
+    after: string;
+    again: string;
   };
 
   credits: string;
@@ -175,6 +211,40 @@ const vi: AdmissionCopy = {
     follow: "Theo dõi ReThink trên Facebook",
     soldout: "Đã hết vé",
     closed: "Đã đóng bán vé",
+    tierLegend: "Hạng vé",
+    left: "Còn {n} ghế",
+    leftLoading: "Đang kiểm tra số ghế…",
+    tierSoldout: "Hết vé",
+    qty: "Số vé",
+    qtyLess: "Bớt một vé",
+    qtyMore: "Thêm một vé",
+    total: "Tổng cộng",
+    name: "Họ và tên",
+    email: "Email",
+    emailHint: "Vé sẽ được gửi về địa chỉ này.",
+    phone: "Số điện thoại",
+    submit: "Đặt vé",
+    sending: "Đang giữ ghế…",
+    errRequired: "Vui lòng điền mục này.",
+    errEmail: "Email chưa đúng định dạng.",
+    errPhone: "Số điện thoại Việt Nam chưa đúng (ví dụ 0912 345 678).",
+    errSoldNow: "Hạng vé này vừa hết hoặc không còn đủ ghế. Số ghế đã được cập nhật.",
+    errTooMany: "Email này đang có đơn chưa thanh toán. Hãy hoàn tất đơn đó trước.",
+    errClosed: "Bán vé đang tạm đóng.",
+    errNetwork: "Chưa gửi được đơn. Kiểm tra kết nối rồi thử lại.",
+    payTitle: "Ghế của bạn đang được giữ",
+    payLead: "Chuyển khoản để hoàn tất. Quét mã bằng app ngân hàng: số tiền và nội dung đã được điền sẵn.",
+    order: "Mã đơn",
+    amount: "Số tiền",
+    memo: "Nội dung chuyển khoản",
+    bank: "Ngân hàng",
+    account: "Số tài khoản",
+    holder: "Chủ tài khoản",
+    copy: "Chép",
+    copied: "Đã chép",
+    qrAlt: "Mã VietQR để chuyển khoản cho đơn {order}",
+    after: "Giữ nguyên nội dung chuyển khoản để BTC đối soát. Khi BTC xác nhận đã nhận tiền, vé sẽ được gửi tới {email}.",
+    again: "Đặt đơn khác",
   },
 
   credits: "The Admission là sự kiện do ReThink — tổ chức sinh viên của VinUni — tổ chức.",
@@ -275,6 +345,40 @@ const en: AdmissionCopy = {
     follow: "Follow ReThink on Facebook",
     soldout: "Sold out",
     closed: "Sales closed",
+    tierLegend: "Ticket type",
+    left: "{n} seats left",
+    leftLoading: "Checking seats…",
+    tierSoldout: "Sold out",
+    qty: "Tickets",
+    qtyLess: "One ticket fewer",
+    qtyMore: "One more ticket",
+    total: "Total",
+    name: "Full name",
+    email: "Email",
+    emailHint: "Your tickets will be sent here.",
+    phone: "Phone number",
+    submit: "Book",
+    sending: "Holding your seats…",
+    errRequired: "Please fill this in.",
+    errEmail: "That email doesn't look right.",
+    errPhone: "Please enter a Vietnamese phone number (e.g. 0912 345 678).",
+    errSoldNow: "This ticket type just sold out or has too few seats left. Seat counts have been updated.",
+    errTooMany: "This email already has an unpaid order. Please complete that one first.",
+    errClosed: "Ticket sales are paused.",
+    errNetwork: "The order didn't go through. Check your connection and try again.",
+    payTitle: "Your seats are on hold",
+    payLead: "Pay by bank transfer to finish. Scan the code with your banking app: the amount and the transfer note are already filled in.",
+    order: "Order",
+    amount: "Amount",
+    memo: "Transfer note",
+    bank: "Bank",
+    account: "Account number",
+    holder: "Account holder",
+    copy: "Copy",
+    copied: "Copied",
+    qrAlt: "VietQR code to pay for order {order}",
+    after: "Keep the transfer note exactly as it is so the organisers can match your payment. Once they confirm it, your tickets will be sent to {email}.",
+    again: "Place another order",
   },
 
   credits: "The Admission is organised by ReThink, a VinUniversity student organisation.",

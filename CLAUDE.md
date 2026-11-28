@@ -10,7 +10,7 @@ to subagents (`.claude/agents/`).
 - Brand assets live one level up in `../KV/` (outside git, never edit): `New KV/` = AY 26-27 site KV, `kv halloween - ReThink/` = Halloween event KV, the booklet folder = retired.
 - Pages, each with an `/en` twin: `/`, `/about`, `/tedx`, `/tedx/2026`, `/join`, `/game`, `/halloween`, `/theadmission`.
 - `/theadmission` (event, Dec 2026) is a second deliberate exception: own theme under `.adm`, GSAP scroll scenes, ticket sales. Plan + progress: `docs/theadmission-plan.md`.
-- Run: `npm run dev` (http://localhost:3000). Gates: `npm run build`, `npm run check:hlw`.
+- Run: `npm run dev` (http://localhost:3000). Gates: `npm run build`, `npm run check:hlw`, `npm run check:adm`.
 
 ## Skills (load the one that matches)
 | Skill | When |

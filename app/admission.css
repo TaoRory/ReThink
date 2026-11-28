@@ -625,96 +625,6 @@
 }
 
 /* --- 3. case file: a stacked grid, or a sideways row while CaseFile runs --- */
-.adm-case {
-  position: relative;
-  padding: clamp(80px, 12vw, 160px) 0;
-}
-.adm-case-track {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 0 20px;
-}
-.adm-case-list {
-  display: grid;
-  gap: 24px;
-  margin-top: 48px;
-}
-@media (min-width: 640px) {
-  .adm-case-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-.adm-case-sheet {
-  padding: 28px;
-}
-.adm-case-papers {
-  display: none;
-}
-/* the sideways row: desktop, motion on (flag set in AdmissionPage before paint) */
-@media (min-width: 1024px) {
-  [data-adm-motion] .adm-case {
-    height: 400svh;
-    padding: 0;
-  }
-  [data-adm-motion] .adm-case .adm-case-stage {
-    position: sticky;
-    top: 0;
-    height: 100svh;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-  }
-  [data-adm-motion] .adm-case .adm-case-track {
-    display: flex;
-    align-items: center;
-    gap: 6vw;
-    width: max-content;
-    max-width: none;
-    margin: 0;
-    padding: 0 12vw 0 8vw;
-    will-change: transform;
-  }
-  [data-adm-motion] .adm-case .adm-case-intro {
-    position: relative;
-    flex: none;
-    width: 34vw;
-  }
-  [data-adm-motion] .adm-case .adm-case-papers {
-    display: block;
-    position: absolute;
-    left: 6vw;
-    top: 105%;
-    width: 26vw;
-    opacity: 0.85;
-  }
-  [data-adm-motion] .adm-case .adm-case-list {
-    display: flex;
-    gap: 5vw;
-    margin: 0;
-  }
-  [data-adm-motion] .adm-case .adm-case-sheet {
-    display: flex;
-    flex-direction: column;
-    flex: none;
-    width: min(30vw, 420px);
-    min-height: 54svh;
-    padding: 40px;
-    will-change: transform;
-  }
-  [data-adm-motion] .adm-case .adm-case-sheet h3 {
-    font-size: clamp(2rem, 2.6vw, 2.6rem);
-  }
-  [data-adm-motion] .adm-case .adm-case-sheet h3 + p {
-    font-size: clamp(1.05rem, 1.25vw, 1.25rem);
-  }
-  /* on the sideways row the stamp lands at the foot of its sheet */
-  [data-adm-motion] .adm-case .adm-case-sheet .adm-stamp {
-    margin-top: auto;
-  }
-}
-.adm-case-sheet .adm-stamp {
-  align-self: flex-start;
-}
 
 /* --- 4. the two questions, weighed --- */
 .adm-weigh {
@@ -864,17 +774,7 @@
   transform-origin: 50% 14%;
   transition: transform 1.1s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-.adm-verdict-opt {
-  transition: transform 0.3s ease, border-color 0.3s ease, background-color 0.3s ease;
-}
-.adm-verdict-opt:hover {
-  transform: translateY(-3px);
-  border-color: rgba(104, 223, 255, 0.6);
-}
-.adm-verdict-opt.is-on {
-  border-color: var(--adm-pink);
-  background: linear-gradient(160deg, rgba(247, 166, 255, 0.22), rgba(5, 6, 31, 0.6));
-}
+
 .adm-verdict-after {
   animation: adm-rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
@@ -885,7 +785,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .adm-verdict-beam,
-  .adm-verdict-opt,
   .adm-flow-live .adm-flow-item {
     transition: none;
   }
@@ -1036,8 +935,7 @@
 .adm-clock-count,
 .adm-flow-time,
 .adm-flow-no,
-.adm-sheet-no,
-.adm-ballot-key {
+.adm-sheet-no {
   font-variant-numeric: lining-nums;
 }
 
@@ -1273,23 +1171,7 @@
 }
 
 /* --- 3. case sheets: court documents --- */
-.adm-case-sheet {
-  position: relative;
-  padding: 30px 28px 26px;
-  background-color: #f6f7ff;
-  background-image: repeating-linear-gradient(180deg, transparent 0 31px, rgba(42, 47, 143, 0.07) 31px 32px);
-}
-.adm-case-sheet::after {
-  /* folded corner */
-  content: "";
-  position: absolute;
-  right: 0;
-  top: 0;
-  width: 36px;
-  height: 36px;
-  border-bottom-left-radius: 6px;
-  background: linear-gradient(225deg, var(--adm-night) 50%, #cdd1ee 50%);
-}
+
 .adm-clip {
   position: absolute;
   left: 30px;
@@ -1354,47 +1236,6 @@
   height: 10px;
   border-radius: 2px;
   background: #d4145a;
-}
-.adm-case-sheet .adm-stamp {
-  position: absolute;
-  right: 22px;
-  bottom: 58px;
-  border-width: 4px;
-  padding: 7px 16px;
-  font-size: 16px;
-  background: rgba(246, 247, 255, 0.55);
-}
-@media (min-width: 1024px) {
-  [data-adm-motion] .adm-case .adm-case-sheet {
-    width: min(32vw, 460px);
-    min-height: 62svh;
-    padding: 44px 40px 36px;
-  }
-  [data-adm-motion] .adm-case .adm-case-sheet h3 {
-    margin-top: 3.2rem;
-  }
-  [data-adm-motion] .adm-case .adm-redact {
-    gap: 14px;
-    margin-top: 34px;
-  }
-  [data-adm-motion] .adm-case .adm-redact span {
-    height: 14px;
-  }
-  [data-adm-motion] .adm-case .adm-sheet-foot {
-    margin-top: auto;
-    padding-top: 28px;
-  }
-  [data-adm-motion] .adm-case .adm-case-sheet .adm-stamp {
-    bottom: 84px;
-  }
-  [data-adm-motion] .adm-case .adm-redact span:nth-child(n + 4) {
-    display: block;
-  }
-  [data-adm-motion] .adm-case .adm-sheet-no {
-    font-size: 10rem;
-    top: 70px;
-    right: 26px;
-  }
 }
 
 /* --- 4. the questions: larger, the scales take the middle --- */
@@ -1565,47 +1406,6 @@
 }
 .adm-verdict-beam {
   position: relative;
-}
-.adm-ballot {
-  position: relative;
-  border: 1.5px solid rgba(201, 167, 255, 0.32);
-  border-radius: 20px;
-  padding: 20px 22px 26px;
-  background: linear-gradient(160deg, rgba(31, 59, 255, 0.24), rgba(5, 6, 31, 0.7) 60%);
-}
-.adm-ballot-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px dashed rgba(201, 167, 255, 0.4);
-  padding-bottom: 12px;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.26em;
-  text-transform: uppercase;
-  color: var(--adm-text-2);
-}
-.adm-ballot-mark {
-  width: 24px;
-  height: 24px;
-  border: 2px solid rgba(238, 240, 255, 0.6);
-  border-radius: 50%;
-}
-.adm-ballot-key {
-  display: block;
-  margin-top: 14px;
-  font-size: 4.2rem;
-  line-height: 1;
-  color: var(--adm-pink);
-  text-shadow: 0 0 26px rgba(247, 166, 255, 0.55);
-}
-.adm-ballot.is-on {
-  border-color: transparent;
-  background: linear-gradient(160deg, #2a1a6e, #0a0c3a 70%) padding-box, var(--adm-holo) border-box;
-}
-.adm-ballot.is-on .adm-ballot-mark {
-  border-color: var(--adm-pink);
-  background: radial-gradient(circle, var(--adm-pink) 0 44%, transparent 50%);
 }
 
 /* --- 8. tickets: a ticket --- */
@@ -1795,6 +1595,283 @@
   }
   .adm-hl-art,
   .adm-ticket-sheen {
+    transition: none;
+  }
+}
+
+/* =========================================================
+   3. CASE FILE — heading pinned, four court sheets sliding under it
+   ========================================================= */
+.adm-case {
+  position: relative;
+}
+.adm-case-stage {
+  padding: clamp(80px, 10vw, 130px) 0;
+}
+.adm-case-head,
+.adm-case-track {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+.adm-case-h {
+  margin-top: 16px;
+  font-size: clamp(2.2rem, 5vw, 4rem);
+  font-weight: 500;
+  line-height: 1.02;
+}
+.adm-case-lead {
+  max-width: 40rem;
+  margin-top: 14px;
+  font-size: clamp(1rem, 1.4vw, 1.15rem);
+  line-height: 1.65;
+  color: var(--adm-text-2);
+}
+.adm-case-list {
+  display: grid;
+  gap: 28px;
+  margin-top: 48px;
+}
+@media (min-width: 640px) {
+  .adm-case-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.adm-case-sheet {
+  position: relative;
+  padding: 30px 28px 26px;
+  background-color: #f6f7ff;
+  background-image: repeating-linear-gradient(180deg, transparent 0 31px, rgba(42, 47, 143, 0.07) 31px 32px);
+}
+.adm-case-sheet::after {
+  /* folded corner */
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 36px;
+  height: 36px;
+  border-bottom-left-radius: 6px;
+  background: linear-gradient(225deg, var(--adm-night) 50%, #cdd1ee 50%);
+}
+.adm-sheet-title {
+  position: relative;
+  margin-top: 2rem;
+  font-size: 1.9rem;
+  font-style: italic;
+  line-height: 1.15;
+}
+.adm-sheet-text {
+  position: relative;
+  margin-top: 14px;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: #2b2e55;
+}
+.adm-case-sheet .adm-stamp {
+  position: absolute;
+  right: 22px;
+  bottom: 58px;
+  border-width: 4px;
+  padding: 7px 16px;
+  font-size: 16px;
+  background: rgba(246, 247, 255, 0.55);
+}
+
+/* desktop, motion on (flag set before paint by AdmissionPage / MotionFlag):
+   the stage sticks for 200svh of scrolling; heading on top, sheets in a row */
+@media (min-width: 1024px) {
+  [data-adm-motion] .adm-case {
+    height: 300svh;
+  }
+  [data-adm-motion] .adm-case-stage {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100svh;
+    overflow: hidden;
+    padding: calc(64px + 4svh) 0 4svh;
+  }
+  [data-adm-motion] .adm-case-head {
+    flex: none;
+    width: 100%;
+  }
+  [data-adm-motion] .adm-case-h {
+    margin-top: 12px;
+    font-size: clamp(2rem, 6svh, 3.6rem);
+  }
+  [data-adm-motion] .adm-case-track {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    width: 100%;
+    min-height: 0;
+    max-width: none;
+    /* the row starts under the heading: same left edge as the 1180px column */
+    padding: 0 max(20px, calc((100vw - 1180px) / 2 + 20px));
+  }
+  [data-adm-motion] .adm-case-list {
+    display: flex;
+    gap: 4vw;
+    width: max-content;
+    margin: 0;
+    will-change: transform;
+  }
+  [data-adm-motion] .adm-case-sheet {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    width: min(30vw, 430px);
+    min-height: min(54svh, 500px);
+    padding: 36px 34px 30px;
+    will-change: transform;
+  }
+  [data-adm-motion] .adm-case .adm-sheet-no {
+    top: 62px;
+    right: 24px;
+    font-size: 9rem;
+  }
+  [data-adm-motion] .adm-case .adm-redact {
+    gap: 13px;
+    margin-top: 28px;
+  }
+  [data-adm-motion] .adm-case .adm-redact span {
+    height: 13px;
+  }
+  [data-adm-motion] .adm-case .adm-redact span:nth-child(n + 4) {
+    display: block;
+  }
+  [data-adm-motion] .adm-case .adm-sheet-foot {
+    margin-top: auto;
+    padding-top: 22px;
+  }
+  [data-adm-motion] .adm-case-sheet .adm-stamp {
+    bottom: 74px;
+  }
+}
+/* short laptop screens: keep the heading and the whole sheet inside the stage */
+@media (min-width: 1024px) and (max-height: 760px) {
+  [data-adm-motion] .adm-case-lead {
+    display: none;
+  }
+  [data-adm-motion] .adm-case-sheet {
+    min-height: 0;
+    padding: 28px 28px 24px;
+  }
+  [data-adm-motion] .adm-case .adm-sheet-title {
+    margin-top: 1.3rem;
+    font-size: 1.6rem;
+  }
+  [data-adm-motion] .adm-case .adm-redact span:nth-child(n + 3) {
+    display: none;
+  }
+}
+
+/* =========================================================
+   7. YOUR VERDICT — one screen: question left, scales + one ballot right
+   ========================================================= */
+.adm-verdict {
+  position: relative;
+  padding: clamp(72px, 8vw, 112px) 0;
+}
+.adm-verdict-grid {
+  display: grid;
+  gap: 40px;
+  align-items: center;
+}
+@media (min-width: 1024px) {
+  .adm-verdict-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
+    gap: 72px;
+  }
+}
+.adm-verdict-h {
+  margin-top: 18px;
+  font-size: clamp(2rem, 3.8vw, 3.3rem);
+  font-weight: 500;
+  line-height: 1.08;
+}
+.adm-verdict-lead {
+  max-width: 34rem;
+  margin-top: 18px;
+  font-size: clamp(1rem, 1.3vw, 1.125rem);
+  line-height: 1.7;
+  color: var(--adm-text-2);
+}
+.adm-verdict-result {
+  min-height: 6.5rem;
+  margin-top: 22px;
+}
+.adm-verdict-scales {
+  position: relative;
+  width: min(62vw, 290px);
+  margin: 0 auto -6px;
+}
+.adm-ballot {
+  position: relative;
+  border: 1.5px solid rgba(201, 167, 255, 0.34);
+  border-radius: 22px;
+  padding: 18px 22px 10px;
+  background: linear-gradient(160deg, rgba(31, 59, 255, 0.24), rgba(5, 6, 31, 0.72) 60%);
+  transition: border-color 0.4s ease;
+}
+/* a marked ballot gets the iridescent edge */
+.adm-ballot.is-on {
+  border-color: transparent;
+  background: linear-gradient(160deg, #1a1670, #080a36 70%) padding-box, var(--adm-holo) border-box;
+}
+.adm-ballot-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--adm-text-2);
+}
+.adm-ballot-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 64px;
+  border-top: 1px dashed rgba(201, 167, 255, 0.4);
+  padding: 12px 6px;
+  text-align: left;
+  transition: background-color 0.25s ease;
+}
+.adm-ballot-row:hover {
+  background-color: rgba(104, 223, 255, 0.07);
+}
+.adm-ballot-row.is-on {
+  background-color: rgba(247, 166, 255, 0.1);
+}
+.adm-ballot-mark {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border: 2px solid rgba(238, 240, 255, 0.6);
+  border-radius: 50%;
+}
+.adm-ballot-row.is-on .adm-ballot-mark {
+  border-color: var(--adm-pink);
+  background: radial-gradient(circle, var(--adm-pink) 0 44%, transparent 50%);
+}
+.adm-ballot-key {
+  flex: none;
+  width: 1.6em;
+  font-size: 2.3rem;
+  font-variant-numeric: lining-nums;
+  line-height: 1;
+  color: var(--adm-pink);
+  text-shadow: 0 0 22px rgba(247, 166, 255, 0.5);
+}
+@media (prefers-reduced-motion: reduce) {
+  .adm-ballot,
+  .adm-ballot-row {
     transition: none;
   }
 }

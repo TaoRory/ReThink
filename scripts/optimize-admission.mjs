@@ -21,7 +21,8 @@ const JOBS = [
   ["rethink-center-eye.svg", "eye-center.webp", 1100, 76],
   ["rethink-rethink-title.svg", "title-rethink.webp", 1400, 80],
   ["rethink-scales.svg", "scales.webp", 900, 78],
-  ["rethink-character-silhouette.svg", "linh.webp", 420, 80],
+  // named "character", not "linh": the first render (without upper arms) was cached under that name
+  ["rethink-character-silhouette.svg", "character.webp", 420, 80],
   ["rethink-bird-left.svg", "bird-left.webp", 260, 80],
   ["rethink-bird-right.svg", "bird-right.webp", 320, 80],
   ["rethink-flying-papers-left.svg", "papers-left.webp", 1100, 74],

@@ -184,7 +184,7 @@ export function HeroScene({ copy }: { copy: HeroCopy }) {
         </span>
 
         <div className="adm-layer adm-linh" aria-hidden="true">
-          <Image src="/theadmission/linh.webp" alt="" width={420} height={1341} priority sizes="30vw" />
+          <Image src="/theadmission/character.webp" alt="" width={420} height={1341} priority sizes="30vw" />
         </div>
 
         <div className="adm-layer adm-vignette" aria-hidden="true" />

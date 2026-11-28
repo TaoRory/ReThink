@@ -7,6 +7,7 @@ import { CaseFile } from "./CaseFile";
 import { FlowClock } from "./FlowClock";
 import { HeroScene } from "./HeroScene";
 import { LookingEyes } from "./LookingEyes";
+import { MotionFlag } from "./MotionFlag";
 import { Summons } from "./Summons";
 import { Tickets } from "./Tickets";
 import { Verdict } from "./Verdict";
@@ -23,7 +24,7 @@ const serif = Playfair_Display({
 
 /** the piece of the KV each highlight card carries */
 const HL_ART = [
-  { src: "/theadmission/linh.webp", w: 420, h: 1341, cls: "adm-hl-art-linh" },
+  { src: "/theadmission/character.webp", w: 420, h: 1341, cls: "adm-hl-art-linh" },
   { src: "/theadmission/papers-right.webp", w: 1100, h: 691, cls: "adm-hl-art-papers" },
   { src: "/theadmission/scales.webp", w: 900, h: 631, cls: "adm-hl-art-scales" },
   { src: "/theadmission/eye-center.webp", w: 1100, h: 1101, cls: "adm-hl-art-eye" },
@@ -55,6 +56,7 @@ export function AdmissionPage({ locale }: { locale: Locale }) {
           __html: `if(!matchMedia("${"(prefers-reduced-motion: reduce)"}").matches)document.documentElement.setAttribute("data-adm-motion","on")`,
         }}
       />
+      <MotionFlag />
       {/* the eye opens once on arrival */}
       <div className="adm-lid adm-lid-top" aria-hidden="true" />
       <div className="adm-lid adm-lid-bot" aria-hidden="true" />

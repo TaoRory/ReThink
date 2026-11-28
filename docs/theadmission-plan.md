@@ -1,0 +1,36 @@
+# The Admission — web sự kiện tại `/theadmission`
+
+Plan đã được owner duyệt ngày 28/11/2026. Tick ô khi xong và ghi commit.
+
+## Đã chốt
+- **Sự kiện:** "Interactive Social Court — Phiên tòa xã hội tương tác", 90 phút, ngày dự kiến 19/12/2026. Khán giả là bồi thẩm đoàn xét một vụ gian lận tuyển sinh đại học.
+- **Bán vé:** chuyển khoản VietQR, đơn ghi vào Google Sheet, BTC đối soát rồi hệ thống gửi email vé có mã (ADM-001…).
+- **Thông tin chưa có** (giá, hạng vé, số ghế, địa điểm, giờ): để "Sẽ công bố"/"Sắp mở bán", điền vào `lib/admission-config.ts` khi có.
+- **Cốt truyện:** kể đủ 4 mốc Storyline.
+- **Không đưa lên web:** slide nội bộ (mục lục, vai trò các ban, timeline làm việc) và ảnh đen trắng trong slide (không rõ nguồn).
+
+## Nguồn và file
+- KV, chỉ đọc: `../TheAdmission/KV/`. Phần lớn "SVG" là PNG nhúng → `scripts/optimize-admission.mjs` render ra `public/theadmission/*.webp` (510 KB). Hai mắt bên là vector thật, nhúng trong `components/admission/SideEye.tsx`.
+- Copy: `lib/i18n-admission.ts` (vi nguyên văn từ brief; en và phần dịch các phương án phán quyết do mình viết, **chờ owner duyệt**).
+- Cấu hình "bây giờ": `lib/admission-config.ts`.
+- Theme: `app/admission.css` (scope `.adm`, tiền tố `adm-`, chỉ tải ở route này).
+- Trang: `components/admission/AdmissionPage.tsx`, hero ở `HeroScene.tsx` (GSAP ScrollTrigger, nạp động).
+- Header đổi theo route: `components/SiteNav.tsx` (`adm`).
+
+## Tiến độ
+- [x] 1. Khung: route vi/en, theme, header, config, copy, tài nguyên.
+- [x] 2. Hero "Con mắt": KV dựng lại thành lớp, mắt bên nhìn theo chuột, cuộn để lao vào con ngươi, mí mắt mở lúc vào trang. **→ chờ owner xem ở localhost.**
+- [ ] 3. Các cảnh cuộn: Lệnh triệu tập (Jury Card lật), Hồ sơ vụ án (cuộn ngang, đóng dấu Red Flag), Cán cân (hai câu hỏi), 90 phút (đồng hồ), Điểm nhấn, Phán quyết của bạn (tương tác, lưu trên máy).
+- [ ] 4. Bán vé: giao diện + VietQR, `docs/admission-sheet.gs`, `docs/admission-tickets.md`.
+- [ ] 5. Hoàn thiện: điện thoại, giảm chuyển động, hiệu năng (CPU ×4), `npm run check:adm`, link menu/chân trang, OG.
+- [ ] 6. Owner cài Sheet + cung cấp thông tin vé → `status: "open"`.
+
+## Luật
+- Chỉ animate `transform`/`opacity` (`clip-path` cho hiệu ứng một lần). Vòng lặp nằm trên `<img>` bên trong, tween cuộn nằm trên lớp ngoài.
+- Giảm chuyển động / tắt JS: trang tĩnh đủ nội dung.
+- Không bịa số liệu; không hiện tỉ lệ bình chọn giả.
+- Không gửi đơn thử vào Sheet thật; test bằng server giả lập.
+
+## Cần owner
+- Giá, hạng vé, số ghế, số vé tối đa mỗi đơn · địa điểm, giờ, xác nhận ngày · tài khoản nhận tiền · tài khoản Google giữ Sheet.
+- Tuỳ chọn từ designer: lớp nền toà án tách riêng, bóng các thẩm phán, wordmark "The Admission".

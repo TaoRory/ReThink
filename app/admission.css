@@ -1,0 +1,593 @@
+/*
+ * The Admission — event theme. Everything is scoped under `.adm` and every
+ * class starts with `adm-` (checked by scripts/check-adm.mjs, like the
+ * Halloween page). Loaded only by the /theadmission route.
+ *
+ * Palette sampled from the KV (Avatar.png / Facebook.png):
+ *   night navy #05061f · court navy #0b0f55 · electric blue #1f3bff
+ *   sky blue #3a8bff · eye cyan #68dfff · ice #c1f2ff · violet #6a3cf2
+ *   lilac #c9a7ff · neon pink #f7a6ff (the RETHINK tubing) · paper #f2f2f2
+ *
+ * Motion rule (owner is lag-sensitive): loops animate transform/opacity only;
+ * the scroll scenes (components/admission/*) also move transform/opacity only.
+ */
+
+/* the header sits outside `.adm`, so it gets the palette too */
+.adm,
+.adm-chrome {
+  --adm-night: #05061f;
+  --adm-navy: #0b0f55;
+  --adm-blue: #1f3bff;
+  --adm-sky: #3a8bff;
+  --adm-cyan: #68dfff;
+  --adm-ice: #c1f2ff;
+  --adm-violet: #6a3cf2;
+  --adm-lilac: #c9a7ff;
+  --adm-pink: #f7a6ff;
+  --adm-paper: #f2f2f2;
+  --adm-text: #eef0ff;
+  --adm-text-2: rgba(238, 240, 255, 0.8);
+}
+.adm {
+  background: var(--adm-night);
+  color: var(--adm-text);
+  /* clip, not hidden: `hidden` would break the sticky stages */
+  overflow-x: clip;
+}
+
+.adm-serif {
+  font-family: var(--font-adm-serif), Georgia, serif;
+}
+
+/* ---------- header on the event page ---------- */
+.adm-chrome {
+  background: rgba(5, 6, 31, 0.72) !important;
+  border-color: rgba(201, 167, 255, 0.16) !important;
+}
+
+/* ---------- buttons ---------- */
+.adm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 48px;
+  border-radius: 999px;
+  padding: 0.85rem 1.9rem;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease, color 0.3s ease,
+    border-color 0.3s ease;
+}
+.adm-btn-solid {
+  background: var(--adm-pink);
+  color: var(--adm-night);
+}
+.adm-btn-solid:hover {
+  background: #fff;
+  transform: translateY(-2px);
+}
+.adm-btn-line {
+  border: 1px solid rgba(238, 240, 255, 0.45);
+  color: var(--adm-text);
+}
+.adm-btn-line:hover {
+  border-color: var(--adm-cyan);
+  color: var(--adm-ice);
+  transform: translateY(-2px);
+}
+.adm-btn-sm {
+  min-height: 40px;
+  padding: 0.55rem 1.2rem;
+  font-size: 11px;
+}
+
+.adm-kicker {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--adm-cyan);
+}
+
+/* =========================================================
+   HERO — the KV rebuilt in layers, then a camera push into the pupil
+   ========================================================= */
+.adm-hero {
+  position: relative;
+  height: 320svh;
+}
+@media (max-width: 767px) {
+  .adm-hero {
+    height: 250svh;
+  }
+}
+.adm-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  /* one unit = 1% of a frame that is never wider than 1.25× the height */
+  --u: min(1vw, 1.25svh);
+  isolation: isolate;
+}
+.adm-layer {
+  position: absolute;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.adm-layer img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* --- the hall behind everything (static) --- */
+.adm-hall {
+  inset: -6%;
+  background: linear-gradient(180deg, #04051c 0%, #0a0d4f 30%, #1328b8 56%, #2257ff 76%, #3a8bff 100%);
+}
+.adm-pillar {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: calc(var(--u) * 30);
+  height: 52%;
+  transform: translateX(-50%);
+  background:
+    linear-gradient(180deg, transparent 70%, #0a0d4f 100%),
+    repeating-linear-gradient(90deg, #3624d9 0 7%, #f2c8ff 7% 12%, #8fa8ff 12% 19%, #efd9ff 19% 23%, #5a3cf2 23% 31%, #c9a7ff 31% 36%);
+  opacity: 0.9;
+}
+.adm-pillar::before,
+.adm-pillar::after {
+  /* the two dark columns that frame the bright pillar */
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 16%;
+  background: linear-gradient(90deg, #2a1fb8, #4a2fe0);
+}
+.adm-pillar::before {
+  left: -16%;
+}
+.adm-pillar::after {
+  right: -16%;
+}
+.adm-window {
+  position: absolute;
+  top: 6%;
+  width: calc(var(--u) * 24);
+  height: 30%;
+  border: calc(var(--u) * 1.1) solid #6a3cf2;
+  border-top-width: calc(var(--u) * 2.2);
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.28) 0 1px, transparent 1px 12.5%),
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0 1px, transparent 1px 11%),
+    radial-gradient(60% 40% at 35% 60%, rgba(255, 255, 255, 0.7), transparent 70%),
+    linear-gradient(180deg, #5b6dff, #9ec2ff);
+}
+.adm-window-l {
+  left: calc(50% - var(--u) * 48);
+}
+.adm-window-r {
+  right: calc(50% - var(--u) * 48);
+}
+.adm-ledge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 36%;
+  height: 4.5%;
+  background: linear-gradient(180deg, #8b5cff, #4b2fd6);
+  opacity: 0.85;
+}
+.adm-floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 42%;
+  background:
+    linear-gradient(115deg, transparent 49.6%, rgba(255, 255, 255, 0.18) 50%, transparent 50.4%),
+    linear-gradient(65deg, transparent 49.6%, rgba(255, 255, 255, 0.18) 50%, transparent 50.4%),
+    linear-gradient(180deg, #2a5bff, #44b2ff);
+  clip-path: polygon(0 26%, 34% 0, 66% 0, 100% 26%, 100% 100%, 0 100%);
+}
+/* the pale glass spheres behind the side eyes */
+.adm-bubble {
+  width: calc(var(--u) * 40);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, rgba(225, 247, 255, 0.55), rgba(104, 223, 255, 0.22) 55%, rgba(104, 223, 255, 0.08) 75%);
+}
+
+/* --- placement of the KV pieces --- */
+.adm-eye-c {
+  left: 50%;
+  top: 56%;
+  width: calc(var(--u) * 54);
+  margin-left: calc(var(--u) * -27);
+  margin-top: calc(var(--u) * -27);
+  transform-origin: 50% 55%;
+}
+.adm-eye-l,
+.adm-eye-r {
+  top: 50%;
+  width: calc(var(--u) * 40);
+  margin-top: calc(var(--u) * -20);
+}
+.adm-eye-l {
+  left: calc(50% - var(--u) * 56);
+}
+.adm-eye-r {
+  left: calc(50% + var(--u) * 16);
+}
+.adm-bubble-l {
+  left: calc(50% - var(--u) * 66);
+  top: 30%;
+}
+.adm-bubble-r {
+  left: calc(50% + var(--u) * 26);
+  top: 30%;
+}
+.adm-title {
+  left: 50%;
+  top: 7%;
+  width: calc(var(--u) * 70);
+  margin-left: calc(var(--u) * -35);
+}
+/* the scales sit in the gap between RE and THINK, as on the avatar */
+.adm-scales {
+  position: absolute;
+  left: 34%;
+  top: -24%;
+  width: 46%;
+}
+.adm-linh {
+  left: 50%;
+  bottom: -2%;
+  height: 58%;
+  aspect-ratio: 420 / 1341;
+  transform-origin: 50% 100%;
+  translate: -50% 0;
+}
+.adm-linh img {
+  height: 100%;
+  width: auto;
+}
+.adm-papers-l {
+  left: calc(50% - var(--u) * 70);
+  bottom: 6%;
+  width: calc(var(--u) * 46);
+}
+.adm-papers-r {
+  left: calc(50% + var(--u) * 26);
+  bottom: 18%;
+  width: calc(var(--u) * 46);
+}
+.adm-bird-l {
+  left: calc(50% - var(--u) * 40);
+  top: 15%;
+  width: calc(var(--u) * 9);
+}
+.adm-bird-r {
+  left: calc(50% + var(--u) * 30);
+  top: 13%;
+  width: calc(var(--u) * 10);
+}
+/* prism glints that cross the KV */
+.adm-glint {
+  width: calc(var(--u) * 7);
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #ff8af0, #ffe58a, #8affd2, #8ab8ff, transparent);
+  rotate: -28deg;
+}
+
+/* darkness of the pupil, filling the frame at the end of the push */
+.adm-dark {
+  inset: 0;
+  background: radial-gradient(circle at 50% 55%, #10093a 0%, var(--adm-night) 60%);
+  opacity: 0;
+}
+/* legibility under the title block */
+.adm-vignette {
+  inset: auto 0 0 0;
+  height: 48%;
+  background: linear-gradient(180deg, transparent, rgba(5, 6, 31, 0.55) 45%, rgba(5, 6, 31, 0.92));
+}
+
+.adm-hero-copy {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 5;
+  padding: 0 20px calc(4svh + 8px);
+  text-align: center;
+}
+.adm-wordmark {
+  line-height: 0.82;
+  color: #fff;
+  text-shadow: 0 0 28px rgba(247, 166, 255, 0.45);
+}
+.adm-wordmark .adm-w-the {
+  display: block;
+  font-size: clamp(3.2rem, 9vw, 7.5rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.adm-wordmark .adm-w-adm {
+  display: block;
+  margin-top: -0.12em;
+  font-size: clamp(3.4rem, 10.5vw, 9rem);
+  font-style: italic;
+  font-weight: 400;
+}
+
+/* landscape screens: the KV is drawn smaller and a little higher so the
+   title block at the bottom only overlaps the lower rim of the centre eye */
+@media (min-aspect-ratio: 4/5) {
+  .adm-stage {
+    --u: min(0.8vw, 0.92svh);
+  }
+  .adm-title {
+    top: 10%;
+  }
+  .adm-scales {
+    top: -12%;
+  }
+  .adm-eye-c {
+    top: 47%;
+  }
+  .adm-eye-l,
+  .adm-eye-r {
+    top: 43%;
+  }
+  .adm-bubble-l,
+  .adm-bubble-r {
+    top: 22%;
+  }
+  .adm-linh {
+    height: 50%;
+  }
+  .adm-wordmark .adm-w-the {
+    font-size: clamp(2.6rem, 7svh, 5rem);
+  }
+  .adm-wordmark .adm-w-adm {
+    font-size: clamp(3rem, 9.5svh, 6.8rem);
+  }
+  .adm-vignette {
+    height: 56%;
+    background: linear-gradient(180deg, transparent, rgba(5, 6, 31, 0.7) 42%, rgba(5, 6, 31, 0.96));
+  }
+}
+
+/* portrait screens: stack the KV higher so the title block has room */
+@media (max-aspect-ratio: 4/5) {
+  .adm-stage {
+    --u: 1.05vw;
+  }
+  .adm-title {
+    top: 12%;
+    width: calc(var(--u) * 86);
+    margin-left: calc(var(--u) * -43);
+  }
+  .adm-eye-c {
+    top: 42%;
+    width: calc(var(--u) * 66);
+    margin-left: calc(var(--u) * -33);
+    margin-top: calc(var(--u) * -33);
+  }
+  .adm-eye-l,
+  .adm-eye-r {
+    top: 38%;
+    width: calc(var(--u) * 48);
+    margin-top: calc(var(--u) * -24);
+  }
+  .adm-eye-l {
+    left: calc(50% - var(--u) * 66);
+  }
+  .adm-eye-r {
+    left: calc(50% + var(--u) * 18);
+  }
+  .adm-bubble-l,
+  .adm-bubble-r {
+    top: 22%;
+  }
+  .adm-linh {
+    height: 44%;
+  }
+  .adm-papers-l {
+    bottom: 30%;
+    width: calc(var(--u) * 56);
+  }
+  .adm-papers-r {
+    bottom: 34%;
+    width: calc(var(--u) * 56);
+  }
+  .adm-window {
+    height: 20%;
+  }
+  .adm-bird-l {
+    top: 20%;
+    width: calc(var(--u) * 13);
+  }
+  .adm-bird-r {
+    top: 7%;
+    width: calc(var(--u) * 14);
+  }
+}
+
+.adm-scroll-cue {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--adm-text-2);
+}
+.adm-scroll-cue::after {
+  content: "";
+  width: 1px;
+  height: 34px;
+  background: linear-gradient(180deg, var(--adm-pink), transparent);
+  transform-origin: 50% 0;
+  animation: adm-cue 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+/* the eye opens: two lids part once on load */
+.adm-lid {
+  position: fixed;
+  left: -10%;
+  right: -10%;
+  height: 56vh;
+  z-index: 60;
+  background: var(--adm-night);
+  pointer-events: none;
+  animation: adm-lid-top 1.15s cubic-bezier(0.7, 0, 0.2, 1) 0.15s both;
+}
+.adm-lid-top {
+  top: 0;
+  border-radius: 0 0 50% 50% / 0 0 30% 30%;
+}
+.adm-lid-bot {
+  bottom: 0;
+  border-radius: 50% 50% 0 0 / 30% 30% 0 0;
+  animation-name: adm-lid-bot;
+}
+
+/* ---------- ambient loops (transform / opacity only; paused off screen) ---------- */
+.adm-bob {
+  animation: adm-bob 6s ease-in-out infinite;
+}
+.adm-bob-2 {
+  animation: adm-bob 7.5s ease-in-out -2s infinite;
+}
+.adm-drift {
+  animation: adm-drift 9s ease-in-out infinite;
+}
+.adm-flicker {
+  animation: adm-flicker 5.5s steps(1, end) infinite;
+}
+.adm-breathe {
+  animation: adm-breathe 5s ease-in-out infinite;
+}
+.adm-twinkle {
+  animation: adm-twinkle 3.2s ease-in-out infinite;
+}
+
+@keyframes adm-bob {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(0, -10px, 0) rotate(-3deg); }
+}
+@keyframes adm-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(6px, -8px, 0) rotate(1.5deg); }
+}
+@keyframes adm-flicker {
+  0%, 100% { opacity: 1; }
+  41% { opacity: 0.86; }
+  43% { opacity: 1; }
+  71% { opacity: 0.92; }
+  72% { opacity: 1; }
+}
+@keyframes adm-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.015); }
+}
+@keyframes adm-twinkle {
+  0%, 100% { opacity: 0.2; }
+  50% { opacity: 0.95; }
+}
+@keyframes adm-cue {
+  0% { transform: scaleY(0); opacity: 1; }
+  60% { transform: scaleY(1); opacity: 1; }
+  100% { transform: scaleY(1); opacity: 0; }
+}
+@keyframes adm-lid-top {
+  from { transform: translateY(0); }
+  to { transform: translateY(-105%); }
+}
+@keyframes adm-lid-bot {
+  from { transform: translateY(0); }
+  to { transform: translateY(105%); }
+}
+
+/* =========================================================
+   SECTIONS after the hero (static base; scroll scenes come on top)
+   ========================================================= */
+.adm-sec {
+  position: relative;
+  padding: clamp(80px, 12vw, 160px) 0;
+}
+.adm-wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+.adm-h2 {
+  font-size: clamp(2.2rem, 5.6vw, 4.4rem);
+  line-height: 1.02;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.adm-h2 em {
+  font-style: italic;
+  color: var(--adm-pink);
+}
+.adm-lead {
+  font-size: clamp(1.05rem, 1.6vw, 1.25rem);
+  line-height: 1.7;
+  color: var(--adm-text-2);
+}
+.adm-card {
+  border: 1px solid rgba(201, 167, 255, 0.28);
+  border-radius: 18px;
+  background: linear-gradient(160deg, rgba(31, 59, 255, 0.16), rgba(5, 6, 31, 0.6) 60%);
+}
+/* a case-file sheet: paper on the dark court */
+.adm-sheet {
+  position: relative;
+  border-radius: 6px;
+  background: var(--adm-paper);
+  color: #14163a;
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.6);
+}
+.adm-stamp {
+  display: inline-block;
+  border: 3px solid #d4145a;
+  border-radius: 6px;
+  padding: 4px 12px;
+  color: #d4145a;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  rotate: -8deg;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adm-hero {
+    height: auto;
+  }
+  .adm-stage {
+    position: relative;
+    height: 100svh;
+  }
+  .adm-lid {
+    display: none;
+  }
+  .adm-bob,
+  .adm-bob-2,
+  .adm-drift,
+  .adm-flicker,
+  .adm-breathe,
+  .adm-twinkle,
+  .adm-scroll-cue::after {
+    animation: none !important;
+  }
+}

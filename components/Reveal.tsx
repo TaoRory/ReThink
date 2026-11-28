@@ -86,7 +86,7 @@ export function Reveal() {
 
     /* ---------- pause ambient loops off screen ---------- */
     const ambient = new Set<Element>();
-    document.querySelectorAll(".aurora-field, .galaxy, .cradle, .marquee-track").forEach((el) => {
+    document.querySelectorAll(".aurora-field, .galaxy, .cradle, .marquee-track, .adm-ambient").forEach((el) => {
       const s = el.closest("section");
       if (s) ambient.add(s);
     });

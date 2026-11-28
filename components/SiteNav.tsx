@@ -20,6 +20,8 @@ export function SiteNav() {
   // the event page has its own palette; the chrome follows it rather than
   // floating above it in ReThink's fuchsia
   const hlw = bare.startsWith("/halloween");
+  // The Admission: only the logo, the language switch and "get tickets"
+  const adm = bare.startsWith("/theadmission");
 
   const linkCls = (active: boolean) =>
     `text-[13px] font-medium tracking-[0.14em] uppercase transition-colors ${
@@ -59,7 +61,7 @@ export function SiteNav() {
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 border-b border-white/8 bg-ink-950/85 backdrop-blur-md md:bg-ink-950/78 md:backdrop-blur-xl ${
-        hlw ? "hlw hlw-chrome" : ""
+        hlw ? "hlw hlw-chrome" : adm ? "adm-chrome" : ""
       }`}
     >
       {hlw && <HalloweenNavDecor />}
@@ -74,7 +76,7 @@ export function SiteNav() {
         {hlw ? <HalloweenBrand href={localePath(locale, "/")} /> : <Logo chrome className="text-lg" />}
 
         <nav className={`hidden items-center gap-7 md:flex ${hlw ? "lg:justify-self-end" : ""}`}>
-          {!hlw && (
+          {!hlw && !adm && (
             <Link
               href={localePath(locale, "/about")}
               className={linkCls(bare.startsWith("/about"))}
@@ -83,15 +85,23 @@ export function SiteNav() {
             </Link>
           )}
 
-          <Link
-            href={localePath(locale, "/halloween")}
-            className={linkCls(bare.startsWith("/halloween"))}
-          >
-            {t.halloween}
-          </Link>
+          {!adm && (
+            <Link
+              href={localePath(locale, "/halloween")}
+              className={linkCls(bare.startsWith("/halloween"))}
+            >
+              {t.halloween}
+            </Link>
+          )}
+
+          {adm && (
+            <a href="#tickets" className="adm-btn adm-btn-solid adm-btn-sm">
+              {t.admissionCta}
+            </a>
+          )}
 
           {/* on the event page only the Halloween link and the language switch remain */}
-          {!hlw && (
+          {!hlw && !adm && (
             <>
               {/* TEDx dropdown */}
               <div className="group relative">
@@ -153,7 +163,12 @@ export function SiteNav() {
         {/* mobile: language stays reachable next to the menu button */}
         <div className="flex items-center gap-3 md:hidden">
           <LangToggle />
-          {!hlw && (
+          {adm && (
+            <a href="#tickets" className="adm-btn adm-btn-solid adm-btn-sm">
+              {t.admissionCta}
+            </a>
+          )}
+          {!hlw && !adm && (
             <button
               className="text-pearl-100 text-2xl leading-none"
               onClick={() => setOpen(!open)}

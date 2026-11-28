@@ -8,7 +8,8 @@ to subagents (`.claude/agents/`).
 - This folder (`web/`) is the git root: remote `TaoRory/ReThink`, branch `main`. Push → Vercel deploys to **https://rethinkorg.com** in ~30–60s.
 - Next.js 15 App Router · React 19 · TypeScript strict · Tailwind v4 (no config file; tokens in `app/globals.css` `@theme`). All pages static.
 - Brand assets live one level up in `../KV/` (outside git, never edit): `New KV/` = AY 26-27 site KV, `kv halloween - ReThink/` = Halloween event KV, the booklet folder = retired.
-- Pages, each with an `/en` twin: `/`, `/about`, `/tedx`, `/join`, `/game`, `/halloween`.
+- Pages, each with an `/en` twin: `/`, `/about`, `/tedx`, `/tedx/2026`, `/join`, `/game`, `/halloween`, `/theadmission`.
+- `/theadmission` (event, Dec 2026) is a second deliberate exception: own theme under `.adm`, GSAP scroll scenes, ticket sales. Plan + progress: `docs/theadmission-plan.md`.
 - Run: `npm run dev` (http://localhost:3000). Gates: `npm run build`, `npm run check:hlw`.
 
 ## Skills (load the one that matches)

@@ -7,6 +7,7 @@
  * pieces, not strings to translate.
  */
 
+import { admission } from "./i18n-admission";
 import { tedx2026 } from "./i18n-tedx2026";
 
 export const LOCALES = ["vi", "en"] as const;
@@ -42,6 +43,7 @@ export const dict = {
       menu: "Mở menu",
       seasonFirsts: "Mùa 2025 — hành trình của ReThink",
       seasonLimitless: "Mùa 2026 — The Limitless Decade",
+      admissionCta: "Mua vé",
       seasonArchive: "Nội dung đang được cập nhật",
       langLabel: "Chuyển sang tiếng Anh",
     },
@@ -325,6 +327,8 @@ export const dict = {
 
     tedx2026: tedx2026.vi,
 
+    admission: admission.vi,
+
     join: {
       meta: {
         title: "Gia nhập Gen 5",
@@ -595,6 +599,7 @@ export const dict = {
       menu: "Open menu",
       seasonFirsts: "2025 season — ReThink's own story",
       seasonLimitless: "2026 season — The Limitless Decade",
+      admissionCta: "Get tickets",
       seasonArchive: "Details coming soon",
       langLabel: "Switch to Vietnamese",
     },
@@ -876,6 +881,8 @@ export const dict = {
     },
 
     tedx2026: tedx2026.en,
+
+    admission: admission.en,
 
     join: {
       meta: {

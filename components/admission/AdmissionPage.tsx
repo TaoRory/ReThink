@@ -4,7 +4,6 @@ import "@/app/admission.css";
 import { ADMISSION, admissionDate } from "@/lib/admission-config";
 import { dict, type Locale } from "@/lib/i18n";
 import { CaseFile } from "./CaseFile";
-import { FlowClock } from "./FlowClock";
 import { HeroScene } from "./HeroScene";
 import { LookingEyes } from "./LookingEyes";
 import { MotionFlag } from "./MotionFlag";
@@ -33,8 +32,9 @@ const HL_ART = [
 /**
  * The Admission — scroll story in scenes (docs/theadmission-plan.md):
  * 0 lids open · 1 hero, push into the pupil · 2 summons + Jury Card ·
- * 3 case file · 4 the questions weighed · 5 ninety minutes · 6 highlights ·
- * 7 your verdict · 8 tickets.
+ * 3 case file · 4 the questions weighed · 5 highlights · 6 your verdict ·
+ * 7 tickets. (The minute-by-minute programme was removed on the organisers'
+ * request: it gave away what the audience is meant to discover in court.)
  */
 export function AdmissionPage({ locale }: { locale: Locale }) {
   const t = dict[locale].admission;
@@ -42,9 +42,15 @@ export function AdmissionPage({ locale }: { locale: Locale }) {
   const dateFull = `${date}${ADMISSION.dateTentative ? ` (${t.tentative})` : ""}`;
   const venue = ADMISSION.venue ? ADMISSION.venue[locale] : t.tba;
   const time = ADMISSION.time ?? t.tba;
-  // "2026-12-19" → "19·12·26": the date doubles as the serial printed on the card and the ticket
+  // "2026-12-18" → "18·12·26": the date doubles as the serial printed on the card and the ticket
   const [yy, mm, dd] = ADMISSION.date.split("-");
   const serial = `${dd}·${mm}·${yy.slice(2)}`;
+  // the length appears only once it is confirmed (lib/admission-config.ts)
+  const minutes = ADMISSION.durationMin;
+  const durationRows: [string, string][] = minutes
+    ? [[t.summons.cardRows.duration, t.durationUnit.replace("{n}", String(minutes))]]
+    : [];
+  const facts = minutes ? [{ n: String(minutes), label: t.summons.durationFact }, ...t.summons.facts] : t.summons.facts;
 
   return (
     <div className={`adm ${serif.variable}`}>
@@ -75,13 +81,13 @@ export function AdmissionPage({ locale }: { locale: Locale }) {
           kicker: t.summons.kicker,
           headingLines: t.summons.headingLines,
           body: t.summons.body,
-          facts: t.summons.facts,
+          facts,
           cardTitle: t.summons.cardTitle,
           cardFormat: t.format,
           rows: [
             [t.summons.cardSeat, t.summons.cardYou],
             [t.summons.cardRows.date, dateFull],
-            [t.summons.cardRows.duration, t.duration],
+            ...durationRows,
             [t.summons.cardRows.time, time],
             [t.summons.cardRows.venue, venue],
           ],
@@ -93,15 +99,13 @@ export function AdmissionPage({ locale }: { locale: Locale }) {
 
       <Weighing copy={t.questions} />
 
-      <FlowClock copy={t.flow} />
-
-      {/* ============ 6. HIGHLIGHTS — each with a piece of the KV, watched by its eyes ============ */}
+      {/* ============ 5. HIGHLIGHTS — each with a piece of the KV, watched by its eyes ============ */}
       <section className="adm-sec adm-shafts">
         <div className="adm-wrap">
           <div className="flex flex-wrap items-end justify-between gap-8" data-reveal>
             <div>
               <p className="adm-kicker adm-kicker-rule">{t.highlights.kicker}</p>
-              <h2 className="adm-h2 adm-serif mt-5 max-w-2xl">{t.highlights.heading}</h2>
+              <h2 className="adm-hl-heading adm-serif mt-5">{t.highlights.heading}</h2>
             </div>
             <LookingEyes />
           </div>
@@ -127,7 +131,7 @@ export function AdmissionPage({ locale }: { locale: Locale }) {
 
       <Verdict copy={t.verdict} />
 
-      {/* ============ 8. TICKETS ============ */}
+      {/* ============ 7. TICKETS ============ */}
       <section id="tickets" className="adm-sec adm-tickets-sec scroll-mt-16">
         <div className="adm-wrap">
           <Tickets
@@ -136,7 +140,7 @@ export function AdmissionPage({ locale }: { locale: Locale }) {
             face={{
               rows: [
                 [t.summons.cardRows.date, dateFull],
-                [t.summons.cardRows.duration, t.duration],
+                ...durationRows,
                 [t.summons.cardRows.time, time],
                 [t.summons.cardRows.venue, venue],
               ],

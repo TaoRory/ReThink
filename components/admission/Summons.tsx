@@ -101,7 +101,7 @@ export function Summons({ copy }: { copy: SummonsCopy }) {
           <p className="adm-lead mt-7 max-w-xl" data-reveal>
             {copy.body}
           </p>
-          <dl className="adm-facts mt-10 grid grid-cols-3 gap-4 sm:gap-8">
+          <dl className={`adm-facts mt-10 grid gap-4 sm:gap-8 ${copy.facts.length > 2 ? "grid-cols-3" : "max-w-md grid-cols-2"}`}>
             {copy.facts.map((f) => (
               <div key={f.label} className="adm-fact">
                 {/* dt first for the markup; CSS shows the figure on top */}

@@ -31,10 +31,15 @@ export const ADMISSION = {
   status: "soon" as SaleStatus,
 
   /** ISO date; `dateTentative` shows "(dự kiến)" next to it */
-  date: "2026-12-19",
+  date: "2026-12-18",
   dateTentative: true,
-  /** from the event brief: 90 minutes */
-  durationMin: 90,
+  /**
+   * Length in minutes. The organisers' feedback of 29/11/2026 says it changed
+   * from the brief's 90 and the new figure is still to come: while null, no
+   * length is shown anywhere. Set the number and it appears on the Jury Card,
+   * the ticket and the figures of the summons.
+   */
+  durationMin: null as number | null,
 
   /** "18:30" once confirmed */
   time: null as string | null,
@@ -51,7 +56,7 @@ export const ADMISSION = {
 /** the Apps Script web app that records orders (docs/admission-sheet.gs) */
 export const ADM_FORM_URL = process.env.NEXT_PUBLIC_ADM_FORM_URL ?? "";
 
-/** "19/12/2026" or "19 Dec 2026" */
+/** "18/12/2026" or "18 Dec 2026" */
 export function admissionDate(locale: "vi" | "en"): string {
   const [y, m, d] = ADMISSION.date.split("-").map(Number);
   if (locale === "vi") return `${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")}/${y}`;

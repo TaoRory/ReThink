@@ -1,10 +1,12 @@
 /**
  * The Admission — page copy.
  *
- * Source: the event brief slides (../TheAdmission/Content). Vietnamese lines
- * marked "brief" are verbatim from there (including its English terms such as
- * "consultant", "recruited athlete"). The English version, and the Vietnamese
- * glosses of the three verdicts, are ours and wait for the owner's check.
+ * Source: the event brief slides (../TheAdmission/Content), then the
+ * organisers' feedback of 29/11/2026 (../TheAdmission/Feedbacks), which
+ * replaced the summons text, the storyline, the two questions and the
+ * highlights. Vietnamese lines marked "feedback" are verbatim from that file.
+ * The English version, and the Vietnamese glosses of the three verdicts, are
+ * ours and wait for the owner's check.
  * Facts that are not decided yet (price, venue, time) live in
  * lib/admission-config.ts and show as "to be announced".
  */
@@ -16,7 +18,8 @@ export type AdmissionCopy = {
   /** the Vietnamese name of the format, shown under the English one (vi only) */
   formatAlt: string;
   tentative: string;
-  duration: string;
+  /** "{n} phút" — shown only once lib/admission-config.ts has durationMin */
+  durationUnit: string;
   ctaTickets: string;
   ctaCase: string;
   scrollCue: string;
@@ -32,30 +35,25 @@ export type AdmissionCopy = {
     cardSeat: string;
     /** who the card is made out to: the visitor */
     cardYou: string;
-    /** three figures from the brief, shown large */
+    /** figures shown large */
     facts: { n: string; label: string }[];
+    /** the label of the duration figure, added in front once the length is confirmed */
+    durationFact: string;
   };
 
   case: {
     kicker: string;
     heading: string;
-    lead: string;
-    steps: { no: string; title: string; text: string }[];
+    /** the storyline, one entry per court sheet; each entry is its paragraphs */
+    steps: { no: string; paras: string[] }[];
+    /** stamped on the first sheet */
     stamp: string;
     /** printed on every sheet */
     fileLabel: string;
     sealed: string;
   };
 
-  questions: { kicker: string; items: string[] };
-
-  flow: {
-    kicker: string;
-    heading: string;
-    minutes: string;
-    items: { name: string; min: number; text: string }[];
-    note: string;
-  };
+  questions: { items: string[] };
 
   highlights: { kicker: string; heading: string; items: { name: string; text: string }[] };
 
@@ -126,100 +124,97 @@ const vi: AdmissionCopy = {
   meta: {
     title: "The Admission — Interactive Social Court",
     description:
-      "The Admission — phiên tòa xã hội tương tác 90 phút do ReThink tổ chức: khán giả đóng vai bồi thẩm đoàn, xem xét một vụ gian lận tuyển sinh đại học.",
+      "The Admission — phiên tòa xã hội tương tác do ReThink tổ chức: người tham dự vào vai bồi thẩm đoàn trong một vụ gian lận tuyển sinh đại học.",
   },
   presents: "ReThink presents",
   format: "Interactive Social Court",
   formatAlt: "Phiên tòa xã hội tương tác", // brief
   tentative: "dự kiến",
-  duration: "90 phút",
+  durationUnit: "{n} phút",
   ctaTickets: "Mua vé",
   ctaCase: "Mở hồ sơ vụ án",
-  scrollCue: "Cuộn để bước vào phiên toà",
+  scrollCue: "Cuộn để bước vào phiên tòa",
   tba: "Sẽ công bố",
 
   summons: {
     kicker: "Lệnh triệu tập",
     headingLines: ["Bạn được triệu tập", "làm bồi thẩm đoàn."],
-    // brief, "Concept của chương trình"
-    body: "Khán giả đóng vai bồi thẩm đoàn, xem xét một vụ gian lận tuyển sinh đại học thông qua các video tái hiện, tài liệu bằng chứng, tranh luận trực tiếp và những lần bỏ phiếu.",
+    // feedback, trang 3
+    body: "Người tham dự sẽ vào vai bồi thẩm đoàn trong một vụ gian lận tuyển sinh đại học, trực tiếp theo dõi từng lớp tình tiết được hé lộ qua hồ sơ, lời khai và tranh luận tại phiên tòa, trước khi đưa ra phán quyết của riêng mình.",
     cardTitle: "Jury Card",
     cardRows: { format: "Hình thức", duration: "Thời lượng", date: "Ngày", time: "Giờ", venue: "Địa điểm" },
     cardSeat: "Bồi thẩm",
     cardYou: "Bạn",
-    // brief: 90 phút · chặng 0–6 · "5 lần vote"
+    // feedback: 5 chặng. "5 lần bỏ phiếu" is from the first brief
     facts: [
-      { n: "90", label: "phút trong phòng xử" },
-      { n: "7", label: "chặng của phiên toà" },
+      { n: "5", label: "chặng của phiên tòa" },
       { n: "5", label: "lần bỏ phiếu" },
     ],
+    durationFact: "phút trong phòng xử",
   },
 
   case: {
     kicker: "Hồ sơ vụ án",
     heading: "Storyline",
-    lead: "Bốn mốc của vụ việc. Phần còn lại — bằng chứng, lời khai, phán quyết — chỉ được mở tại phiên toà.",
-    // brief, Storyline
+    // feedback, trang 4
     steps: [
-      { no: "01", title: "Good Profile", text: "Linh vốn là một ứng viên cạnh tranh, có thành tích thật." },
-      { no: "02", title: "The Scheme", text: "Bố mẹ + consultant + coach tạo athletic route gian lận." },
-      { no: "03", title: "Red Flag", text: "Linh biết mình đang được xem như recruited athlete nhưng không quan tâm." },
-      { no: "04", title: "One Year Later", text: "Linh học tốt. Cuộc điều tra phát hiện toàn bộ arrangement." },
+      {
+        no: "01",
+        paras: [
+          "Hoàng Mỹ Linh là sinh viên năm nhất với kết quả học tập tốt, hoạt động tích cực và được nhiều người yêu quý. Những tưởng rằng hành trình đại học của một sinh viên xuất sắc như Linh chẳng có gì đáng lo. Cho đến khi một lá đơn tố cáo ẩn danh xuất hiện.",
+        ],
+      },
+      {
+        no: "02",
+        paras: [
+          "Một thành tích điền kinh được ghi trong hồ sơ tuyển sinh của Linh không thể được tìm thấy trong dữ liệu chính thức của giải thành phố. Cuộc kiểm tra sau đó xác nhận điều đáng lo ngại hơn: hồ sơ xét tuyển đại học của Linh đã có thông tin không đúng sự thật.",
+        ],
+      },
+      { no: "03", paras: ["Nhưng một bộ hồ sơ giả chưa thể nói lên toàn bộ câu chuyện."] },
+      {
+        no: "04",
+        paras: [
+          "Ai thực sự đứng sau nó? Linh biết những gì? Và để một người có được lợi thế ấy, liệu đã có những ai khác phải trả giá?",
+          "Câu trả lời sẽ được hé lộ tại phiên tòa “The Admission”.",
+        ],
+      },
     ],
-    stamp: "Red flag",
+    stamp: "Đơn tố cáo ẩn danh",
     fileLabel: "Hồ sơ",
-    sealed: "Niêm phong · mở tại phiên toà",
+    sealed: "Niêm phong · mở tại phiên tòa",
   },
 
   questions: {
-    kicker: "Câu hỏi của phiên toà",
-    // brief, Storyline
+    // feedback, trang 5
     items: [
-      "Một người phải chịu trách nhiệm đến đâu cho một lợi thế không công bằng mà họ không trực tiếp tạo ra nhưng trực tiếp hưởng lợi?",
-      "Chúng ta đang cố gắng trở nên tốt hơn, hay đang cố gắng trở thành người mà xã hội muốn nhìn thấy?",
+      "Khi nhìn vào thành công hay sai lầm của một người, liệu chúng ta đã hiểu hết câu chuyện phía sau để có thể đưa ra một phán xét công bằng?",
+      "Khi thành công được tạo nên bởi cả năng lực và đặc quyền, điều gì mới thực sự là “xứng đáng”?",
     ],
-  },
-
-  flow: {
-    kicker: "90-minute experience flow",
-    heading: "90 phút trong phòng xử",
-    minutes: "phút",
-    // brief, 90-minute experience flow
-    items: [
-      { name: "Enter the Court", min: 8, text: "Giới thiệu, phát Jury Card, tuyên thệ" },
-      { name: "The Admission", min: 12, text: "Giới thiệu Linh, video 1, phán quyết ban đầu" },
-      { name: "The Perfect Profile", min: 10, text: "Hồ sơ được phóng đại, tranh luận" },
-      { name: "Behind the Arrangement", min: 12, text: "Công bố gian lận và những người đứng sau" },
-      { name: "The Line of Responsibility", min: 15, text: "Video 2, chất vấn Linh, trách nhiệm của sự im lặng" },
-      { name: "The Worthy Candidate", min: 15, text: "Năng lực thật, tính công bằng và phán quyết khó" },
-      { name: "The Final Judgment", min: 18, text: "Tranh luận cuối, phán quyết, reflection" },
-    ],
-    note: "Ba hình thức truyền tải chính: video để tái hiện diễn biến, tài liệu để công bố sự thật, tranh luận để khiến khán giả xem xét lại cách hiểu bằng chứng.",
   },
 
   highlights: {
     kicker: "Điểm nhấn trải nghiệm",
-    heading: "Bạn không ngồi xem. Bạn phán xét.",
-    // brief, "Các điểm nhấn của trải nghiệm"
+    // feedback, trang 7
+    heading: "Một phiên tòa nhập vai đầy kịch tính, nơi bạn sẽ được trải nghiệm:",
     items: [
-      { name: "Live Performance", text: "Diễn viên đóng vai MC, Judge, hai bên đại diện và Linh; có phần đối chất trực tiếp." },
-      { name: "Evidence Reveal", text: "Bằng chứng được công bố theo từng chặng, tạo ra những mâu thuẫn mới." },
-      { name: "Audience Interaction", text: "5 lần vote, Jury Card, Responsibility Ledger, câu hỏi ẩn danh và thảo luận nhóm." },
-      { name: "ReThink Moment", text: "Khán giả nhìn lại quá trình phán xét và liên hệ với áp lực thành tích, kỳ vọng xã hội, những lợi thế vô hình." },
+      { name: "Live Performance", text: "Theo dõi màn đối chất và tranh luận giữa các bên, lắng nghe lời khai của nhân vật ngay tại phiên tòa." },
+      { name: "Evidence Reveal", text: "Từng bước khám phá vụ gian lận tuyển sinh qua hồ sơ bằng chứng được công bố theo từng chặng." },
+      { name: "Jury Decision", text: "Vào vai bồi thẩm đoàn, bạn sẽ được trực tiếp biểu quyết và đưa ra phán quyết cuối cùng." },
+      { name: "“ReThink” Moment", text: "Một hành trình sẽ khiến bạn phải nhìn lại cả những điều mình từng cho là hiển nhiên." },
     ],
   },
 
   verdict: {
     kicker: "Phán quyết cuối cùng",
     heading: "Nếu là bồi thẩm, bạn chọn gì?",
-    lead: "Chỉ dựa trên bốn mốc ở trên. Tại phiên toà, mỗi chặng sẽ mở thêm bằng chứng — và có thể khiến bạn đổi ý.",
+    lead: "Chỉ dựa trên những gì bạn vừa đọc. Tại phiên tòa, bằng chứng sẽ được mở theo từng chặng — và có thể khiến bạn đổi ý.",
     options: [
       { key: "A", name: "Expulsion", gloss: "Buộc thôi học" },
       { key: "B", name: "Continued Enrollment + Sanctions", gloss: "Tiếp tục theo học, kèm chế tài" },
       { key: "C", name: "No Sanctions", gloss: "Không xử phạt" },
     ],
     picked: "Bạn đã nghiêng về phương án",
-    note: "Lựa chọn này chỉ lưu trên máy của bạn. Phán quyết thật được bồi thẩm đoàn đưa ra tại phiên toà.",
+    note: "Lựa chọn này chỉ lưu trên máy của bạn. Phán quyết thật được bồi thẩm đoàn đưa ra tại phiên tòa.",
     cta: "Giữ ghế bồi thẩm",
     ballot: "Phiếu bồi thẩm",
   },
@@ -277,13 +272,13 @@ const en: AdmissionCopy = {
   meta: {
     title: "The Admission — Interactive Social Court",
     description:
-      "The Admission — a 90-minute interactive social court by ReThink: the audience sits as the jury in a university admissions-fraud case.",
+      "The Admission — an interactive social court by ReThink: participants sit as the jury in a university admissions-fraud case.",
   },
   presents: "ReThink presents",
   format: "Interactive Social Court",
   formatAlt: "",
   tentative: "tentative",
-  duration: "90 minutes",
+  durationUnit: "{n} minutes",
   ctaTickets: "Get tickets",
   ctaCase: "Open the case file",
   scrollCue: "Scroll to enter the court",
@@ -292,72 +287,70 @@ const en: AdmissionCopy = {
   summons: {
     kicker: "Summons",
     headingLines: ["You are called", "to serve on the jury."],
-    body: "The audience sits as the jury, weighing a university admissions-fraud case through re-enacted videos, documentary evidence, live argument and a series of votes.",
+    body: "You will sit on the jury in a university admissions-fraud case, following each layer of the story as it is revealed through files, testimony and argument in court, before reaching your own verdict.",
     cardTitle: "Jury Card",
     cardRows: { format: "Format", duration: "Length", date: "Date", time: "Time", venue: "Venue" },
     cardSeat: "Juror",
     cardYou: "You",
     facts: [
-      { n: "90", label: "minutes in the courtroom" },
-      { n: "7", label: "stages of the trial" },
+      { n: "5", label: "stages of the trial" },
       { n: "5", label: "votes" },
     ],
+    durationFact: "minutes in the courtroom",
   },
 
   case: {
     kicker: "Case file",
     heading: "Storyline",
-    lead: "Four points in the case. Everything else — evidence, testimony, the verdict — is opened only in court.",
     steps: [
-      { no: "01", title: "Good Profile", text: "Linh was a competitive applicant with real achievements." },
-      { no: "02", title: "The Scheme", text: "Her parents, a consultant and a coach build a fraudulent athletic route." },
-      { no: "03", title: "Red Flag", text: "Linh knows she is being presented as a recruited athlete, and doesn't care." },
-      { no: "04", title: "One Year Later", text: "Linh is doing well at university. An investigation uncovers the whole arrangement." },
+      {
+        no: "01",
+        paras: [
+          "Hoàng Mỹ Linh is a first-year student with good grades, active in campus life and well liked. Nothing about the university journey of a student as outstanding as Linh seemed to be a cause for worry. Until an anonymous complaint appeared.",
+        ],
+      },
+      {
+        no: "02",
+        paras: [
+          "An athletics achievement listed in Linh's admission file cannot be found in the official records of the city tournament. A later check confirmed something more troubling: Linh's university application contained untrue information.",
+        ],
+      },
+      { no: "03", paras: ["But a falsified file cannot tell the whole story."] },
+      {
+        no: "04",
+        paras: [
+          "Who is really behind it? What did Linh know? And for one person to gain that advantage, did someone else have to pay the price?",
+          "The answers will be revealed at the trial, “The Admission”.",
+        ],
+      },
     ],
-    stamp: "Red flag",
+    stamp: "Anonymous complaint",
     fileLabel: "File",
     sealed: "Sealed · opened in court",
   },
 
   questions: {
-    kicker: "The questions before the court",
     items: [
-      "How far is a person responsible for an unfair advantage they did not create, but directly benefit from?",
-      "Are we trying to become better, or trying to become who society wants to see?",
+      "When we look at someone's success or mistake, do we understand enough of the story behind it to judge them fairly?",
+      "When success is built on both ability and privilege, what is truly “deserved”?",
     ],
-  },
-
-  flow: {
-    kicker: "90-minute experience flow",
-    heading: "90 minutes in the courtroom",
-    minutes: "min",
-    items: [
-      { name: "Enter the Court", min: 8, text: "Introduction, Jury Cards handed out, the oath" },
-      { name: "The Admission", min: 12, text: "Meet Linh, video 1, the first verdict" },
-      { name: "The Perfect Profile", min: 10, text: "An inflated profile, debated" },
-      { name: "Behind the Arrangement", min: 12, text: "The fraud revealed, and the people behind it" },
-      { name: "The Line of Responsibility", min: 15, text: "Video 2, Linh questioned, the responsibility of silence" },
-      { name: "The Worthy Candidate", min: 15, text: "Real ability, fairness and a hard verdict" },
-      { name: "The Final Judgment", min: 18, text: "Closing arguments, the verdict, reflection" },
-    ],
-    note: "Three ways the story is told: video to re-enact what happened, documents to reveal the facts, and argument to make the audience rethink how they read the evidence.",
   },
 
   highlights: {
     kicker: "What you'll experience",
-    heading: "You don't watch. You judge.",
+    heading: "A gripping, immersive trial where you will experience:",
     items: [
-      { name: "Live Performance", text: "Actors play the MC, the Judge, both counsels and Linh, with live cross-examination." },
-      { name: "Evidence Reveal", text: "Evidence is released stage by stage, each piece opening new contradictions." },
-      { name: "Audience Interaction", text: "5 votes, the Jury Card, the Responsibility Ledger, anonymous questions and group discussion." },
-      { name: "ReThink Moment", text: "The audience looks back at how they judged, and connects it to achievement pressure, social expectations and invisible advantages." },
+      { name: "Live Performance", text: "Watch the sides confront and argue with each other, and hear the characters testify right there in court." },
+      { name: "Evidence Reveal", text: "Uncover the admissions fraud step by step through evidence files released stage by stage." },
+      { name: "Jury Decision", text: "As a member of the jury, you vote in person and deliver the final verdict." },
+      { name: "“ReThink” Moment", text: "A journey that will make you look again even at the things you once took for granted." },
     ],
   },
 
   verdict: {
     kicker: "The final judgment",
     heading: "If you were on the jury, what would you decide?",
-    lead: "Based only on the four points above. In court, every stage opens new evidence — and may change your mind.",
+    lead: "Based only on what you have just read. In court, evidence is opened stage by stage — and may change your mind.",
     options: [
       { key: "A", name: "Expulsion", gloss: "" },
       { key: "B", name: "Continued Enrollment + Sanctions", gloss: "" },

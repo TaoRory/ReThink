@@ -36,7 +36,7 @@ const MAX_PER_ORDER = 4;
 // Printed on the ticket email. Fill in when confirmed (empty = line left out).
 const EVENT = {
   name: "The Admission — Interactive Social Court",
-  date: "19/12/2026",
+  date: "18/12/2026",
   time: "",
   venue: "",
   organiser: "ReThink — VinUniversity",

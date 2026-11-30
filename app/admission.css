@@ -687,90 +687,6 @@
   opacity: 0;
 }
 
-/* --- 5. ninety minutes --- */
-.adm-clock-sticky {
-  position: sticky;
-  top: 104px;
-}
-.adm-clock {
-  position: relative;
-  width: min(100%, 300px);
-  aspect-ratio: 1;
-}
-/* the "hand" is a lit bead riding the ring: the whole overlay turns, the bead
-   sits at 12 o'clock on the ring (r = 52/120 of the box), so it never crosses the numbers */
-.adm-clock-hand {
-  position: absolute;
-  inset: 0;
-  transform-origin: 50% 50%;
-}
-.adm-clock-hand::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: calc(50% - 52 / 120 * 100%);
-  width: 12px;
-  height: 12px;
-  margin: -6px 0 0 -6px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 0 0 4px rgba(247, 166, 255, 0.35);
-}
-.adm-clock-face {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-}
-.adm-clock-face .adm-clock-count {
-  font-size: 4.5rem;
-  line-height: 1.1;
-  color: #fff;
-}
-.adm-clock-face .adm-clock-count + span {
-  margin-top: 6px;
-}
-.adm-flowbar {
-  position: sticky;
-  top: 64px;
-  z-index: 3;
-  margin: 0 -20px 16px;
-  padding: 12px 20px;
-  background: rgba(5, 6, 31, 0.92);
-  border-bottom: 1px solid rgba(201, 167, 255, 0.16);
-}
-.adm-flowbar-fill {
-  background: linear-gradient(90deg, var(--adm-cyan), var(--adm-pink));
-  transform-origin: 0 50%;
-}
-@media (min-width: 1024px) {
-  .adm-flowbar {
-    display: none;
-  }
-}
-@media (max-width: 1023px) {
-  .adm-clock {
-    display: none;
-  }
-  .adm-clock-sticky {
-    position: static;
-  }
-}
-.adm-flow-live .adm-flow-item:not(.is-on):not(.is-past) {
-  opacity: 0.55;
-}
-.adm-flow-live .adm-flow-item {
-  transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.5s ease;
-}
-.adm-flow-live .adm-flow-item.is-on {
-  opacity: 1;
-  border-color: rgba(247, 166, 255, 0.6);
-  transform: translateX(8px);
-}
-
 /* --- 7. your verdict --- */
 .adm-verdict-beam {
   transform-origin: 50% 14%;
@@ -786,8 +702,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .adm-verdict-beam,
-  .adm-flow-live .adm-flow-item {
+  .adm-verdict-beam {
     transition: none;
   }
   .adm-verdict-after {
@@ -934,9 +849,6 @@
   position: relative;
 }
 /* numerals that count or line up use lining figures */
-.adm-clock-count,
-.adm-flow-time,
-.adm-flow-no,
 .adm-sheet-no {
   font-variant-numeric: lining-nums;
 }
@@ -1256,67 +1168,6 @@
   }
 }
 
-/* --- 5. ninety minutes: the docket --- */
-.adm-clock {
-  width: min(100%, 360px);
-}
-.adm-clock-face .adm-clock-count {
-  font-size: 5.6rem;
-  text-shadow: 0 0 30px rgba(247, 166, 255, 0.55);
-}
-.adm-flow-item {
-  display: grid;
-  grid-template-columns: 56px 1fr;
-  gap: 14px;
-}
-@media (min-width: 640px) {
-  .adm-flow-item {
-    grid-template-columns: 76px 1fr;
-    gap: 20px;
-  }
-}
-.adm-flow-time {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding-top: 8px;
-  font-size: 1.1rem;
-  color: var(--adm-text-2);
-}
-.adm-flow-tick {
-  flex: 1;
-  width: 1px;
-  min-height: 22px;
-  background: linear-gradient(180deg, rgba(104, 223, 255, 0.75), rgba(247, 166, 255, 0.2));
-}
-.adm-flow-body {
-  position: relative;
-  overflow: hidden;
-  border: 1px solid rgba(201, 167, 255, 0.26);
-  border-radius: 18px;
-  padding: 22px 24px 28px;
-  background: linear-gradient(150deg, rgba(31, 59, 255, 0.22), rgba(5, 6, 31, 0.55) 65%);
-  transition: border-color 0.5s ease, background-color 0.5s ease;
-}
-.adm-flow-no {
-  font-size: 2.6rem;
-  line-height: 1;
-  color: var(--adm-pink);
-  text-shadow: 0 0 22px rgba(247, 166, 255, 0.5);
-}
-.adm-flow-len {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  height: 3px;
-  background: linear-gradient(90deg, var(--adm-cyan), var(--adm-pink));
-}
-.adm-flow-live .adm-flow-item.is-on .adm-flow-body {
-  border-color: rgba(247, 166, 255, 0.7);
-  background-color: rgba(31, 59, 255, 0.18);
-}
-
 /* --- 6. highlights: each card carries a piece of the KV --- */
 .adm-hl {
   position: relative;
@@ -1622,13 +1473,7 @@
   font-weight: 500;
   line-height: 1.02;
 }
-.adm-case-lead {
-  max-width: 40rem;
-  margin-top: 14px;
-  font-size: clamp(1rem, 1.4vw, 1.15rem);
-  line-height: 1.65;
-  color: var(--adm-text-2);
-}
+
 .adm-case-list {
   display: grid;
   gap: 28px;
@@ -1656,20 +1501,7 @@
   border-bottom-left-radius: 6px;
   background: linear-gradient(225deg, var(--adm-night) 50%, #cdd1ee 50%);
 }
-.adm-sheet-title {
-  position: relative;
-  margin-top: 2rem;
-  font-size: 1.9rem;
-  font-style: italic;
-  line-height: 1.15;
-}
-.adm-sheet-text {
-  position: relative;
-  margin-top: 14px;
-  font-size: 1rem;
-  line-height: 1.6;
-  color: #2b2e55;
-}
+
 .adm-case-sheet .adm-stamp {
   position: absolute;
   right: 22px;
@@ -1684,7 +1516,7 @@
    the stage sticks for 200svh of scrolling; heading on top, sheets in a row */
 @media (min-width: 1024px) {
   [data-adm-motion] .adm-case {
-    height: 300svh;
+    height: 340svh;
   }
   [data-adm-motion] .adm-case-stage {
     position: sticky;
@@ -1754,17 +1586,12 @@
 }
 /* short laptop screens: keep the heading and the whole sheet inside the stage */
 @media (min-width: 1024px) and (max-height: 760px) {
-  [data-adm-motion] .adm-case-lead {
-    display: none;
-  }
+  
   [data-adm-motion] .adm-case-sheet {
     min-height: 0;
     padding: 28px 28px 24px;
   }
-  [data-adm-motion] .adm-case .adm-sheet-title {
-    margin-top: 1.3rem;
-    font-size: 1.6rem;
-  }
+  
   [data-adm-motion] .adm-case .adm-redact span:nth-child(n + 3) {
     display: none;
   }
@@ -1911,5 +1738,75 @@
   }
   .adm-verdict-result {
     margin-top: 14px;
+  }
+}
+
+/* --- case sheets: the storyline text --- */
+.adm-sheet-story {
+  position: relative;
+  margin-top: 1.6rem;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: #23264a;
+}
+.adm-sheet-story p + p {
+  margin-top: 0.9rem;
+  font-weight: 600;
+  color: #14163a;
+}
+.adm-sheet-story.is-statement {
+  font-size: 1.65rem;
+  font-style: italic;
+  line-height: 1.38;
+  color: #14163a;
+}
+@media (min-width: 1024px) {
+  [data-adm-motion] .adm-case .adm-case-sheet {
+    width: min(32vw, 470px);
+  }
+  [data-adm-motion] .adm-case .adm-sheet-story {
+    margin-top: 2.2rem;
+    font-size: clamp(1rem, 1.18vw, 1.12rem);
+  }
+  [data-adm-motion] .adm-case .adm-sheet-story.is-statement {
+    font-size: clamp(1.7rem, 2.3vw, 2.2rem);
+  }
+}
+/* short laptop screens: the whole sheet still has to fit under the heading */
+@media (min-width: 1024px) and (max-height: 760px) {
+  [data-adm-motion] .adm-case .adm-sheet-story {
+    margin-top: 1.1rem;
+    font-size: 0.95rem;
+    line-height: 1.55;
+  }
+  [data-adm-motion] .adm-case .adm-sheet-story.is-statement {
+    font-size: 1.5rem;
+  }
+  [data-adm-motion] .adm-case .adm-redact {
+    margin-top: 16px;
+  }
+}
+
+/* --- highlights: the heading is a full sentence now --- */
+.adm-hl-heading {
+  max-width: 44rem;
+  font-size: clamp(1.9rem, 3.9vw, 3.2rem);
+  font-weight: 500;
+  line-height: 1.16;
+}
+
+/* --- the two questions keep a margin from the screen edges --- */
+@media (min-width: 1024px) {
+  .adm-weigh-grid {
+    padding: 0 2vw;
+  }
+}
+
+/* short laptop screens: the stamp sits low, across the sealed line, clear of the story */
+@media (min-width: 1024px) and (max-height: 760px) {
+  [data-adm-motion] .adm-case-sheet .adm-stamp {
+    bottom: 30px;
+    padding: 5px 12px;
+    font-size: 13px;
   }
 }

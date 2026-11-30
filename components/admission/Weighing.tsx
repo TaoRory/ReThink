@@ -12,7 +12,7 @@ import { scrub, useScene } from "./gsap";
  * scales simply sit on the page.
  */
 
-export type WeighingCopy = { kicker: string; items: string[] };
+export type WeighingCopy = { items: string[] };
 
 export function Weighing({ copy }: { copy: WeighingCopy }) {
   const root = useRef<HTMLElement>(null);
@@ -31,20 +31,17 @@ export function Weighing({ copy }: { copy: WeighingCopy }) {
   });
 
   return (
-    <section ref={root} className="adm-weigh" aria-labelledby="adm-weigh-k">
+    <section ref={root} className="adm-weigh">
       <div className="adm-weigh-stage adm-cols">
-        <p id="adm-weigh-k" className="adm-kicker text-center">
-          {copy.kicker}
-        </p>
         <div className="adm-weigh-grid">
-          <blockquote className="adm-q adm-q-0 adm-serif">“{copy.items[0]}”</blockquote>
+          <blockquote className="adm-q adm-q-0 adm-serif">{copy.items[0]}</blockquote>
           <div className="adm-weigh-scales" aria-hidden="true">
             <span className="adm-q-glow" />
             <div className="adm-beam">
               <Image src="/theadmission/scales.webp" alt="" width={900} height={631} sizes="(min-width: 1024px) 34vw, 70vw" />
             </div>
           </div>
-          <blockquote className="adm-q adm-q-1 adm-serif">“{copy.items[1]}”</blockquote>
+          <blockquote className="adm-q adm-q-1 adm-serif">{copy.items[1]}</blockquote>
         </div>
       </div>
     </section>

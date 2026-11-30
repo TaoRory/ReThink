@@ -3,10 +3,10 @@
 Plan đã được owner duyệt ngày 28/11/2026. Tick ô khi xong và ghi commit.
 
 ## Đã chốt
-- **Sự kiện:** "Interactive Social Court — Phiên tòa xã hội tương tác", 90 phút, ngày dự kiến 19/12/2026. Khán giả là bồi thẩm đoàn xét một vụ gian lận tuyển sinh đại học.
+- **Sự kiện:** "Interactive Social Court — Phiên tòa xã hội tương tác", ngày dự kiến **18/12/2026** (feedback 29/11; trước là 19/12). Thời lượng đang đổi, chờ Jay (trước là 90 phút). Khán giả là bồi thẩm đoàn xét một vụ gian lận tuyển sinh đại học.
 - **Bán vé:** chuyển khoản VietQR, đơn ghi vào Google Sheet, BTC đối soát rồi hệ thống gửi email vé có mã (ADM-001…).
 - **Thông tin chưa có** (giá, hạng vé, số ghế, địa điểm, giờ): để "Sẽ công bố"/"Sắp mở bán", điền vào `lib/admission-config.ts` khi có.
-- **Cốt truyện:** kể đủ 4 mốc Storyline.
+- **Cốt truyện:** theo storyline mới trong `../TheAdmission/Feedbacks/` (4 tờ hồ sơ, chỉ tới đơn tố cáo và kết quả kiểm tra; phần còn lại giữ kín cho phiên tòa).
 - **Không đưa lên web:** slide nội bộ (mục lục, vai trò các ban, timeline làm việc) và ảnh đen trắng trong slide (không rõ nguồn).
 
 ## Nguồn và file
@@ -30,6 +30,13 @@ Plan đã được owner duyệt ngày 28/11/2026. Tick ô khi xong và ghi comm
   - Linh thiếu tay: file SVG của designer không có cánh tay trên → vẽ bù trong `scripts/optimize-admission.mjs` theo màu lấy từ avatar.
   - Ngôn ngữ chung cho mọi khối: viền ánh cầu vồng (từ tia sáng trong KV), ảnh KV trên mặt vật thể, chi tiết in ấn (mã vạch, số, dấu).
   - Jury Card thành thẻ đeo cổ có dây; tờ hồ sơ có kẹp giấy, dòng bôi đen "niêm phong"; chặng 90 phút có mốc phút; 4 điểm nhấn mang ảnh KV; lá phiếu A/B/C; phần vé là một tấm vé có cuống.
+- [x] 5c. Feedback BTC 29/11 (`../TheAdmission/Feedbacks/Sửa web_video cho The Admission.docx`):
+  - Trang 3: đoạn mô tả mới; 7 chặng → 5 chặng; 19/12 → 18/12. Thời lượng ẩn (`durationMin: null`) tới khi Jay chốt, điền số là hiện lại trên Jury Card, vé và dải số.
+  - Trang 4: storyline mới nguyên văn, chia 4 tờ hồ sơ (không tiêu đề từng tờ vì BTC không đặt); dấu "Đơn tố cáo ẩn danh" ở tờ 01 thay "Red flag"; bỏ câu dẫn "Bốn mốc…". Tờ 01–02 đáp xuống trước khi hàng bắt đầu trượt.
+  - Trang 5: bỏ nhãn "Câu hỏi của phiên tòa", thay hai câu hỏi.
+  - Trang 6: xóa cả phần chương trình 90 phút (`FlowClock.tsx`, CSS `adm-clock-*`/`adm-flow-*`) vì lộ trước thông tin; muốn dùng lại thì lấy từ commit `6fc7609`.
+  - Trang 7: tiêu đề + 4 điểm nhấn mới ("Audience Interaction" → "Jury Decision").
+  - Chưa rõ, chờ BTC: "5 lần bỏ phiếu" (lấy từ brief cũ); phần "Phán quyết của bạn" với 3 phương án A/B/C có lộ trước không.
 - [ ] 6. Owner cài Sheet + cung cấp thông tin vé → `status: "open"`.
 
 ## Luật

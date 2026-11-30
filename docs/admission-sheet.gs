@@ -29,7 +29,7 @@ const SALES_OPEN = true;
 // Keep in step with lib/admission-config.ts → ADMISSION.tiers and maxPerOrder.
 // The page shows these; THIS is what is charged and enforced.
 const TIERS = {
-  // standard: { name: "Vé thường", price: 100000, capacity: 120 },
+  standard: { name: "Vé tham dự", price: 50000, capacity: 50 },
 };
 const MAX_PER_ORDER = 4;
 
@@ -38,7 +38,7 @@ const EVENT = {
   name: "The Admission — Interactive Social Court",
   date: "18/12/2026",
   time: "",
-  venue: "",
+  venue: "Student Hub VinUniversity",
   organiser: "ReThink — VinUniversity",
 };
 

@@ -43,10 +43,16 @@ export const ADMISSION = {
 
   /** "18:30" once confirmed */
   time: null as string | null,
-  venue: null as { vi: string; en: string } | null,
+  venue: { vi: "Student Hub VinUniversity", en: "Student Hub, VinUniversity" } as { vi: string; en: string } | null,
 
-  /** filled in when prices are decided; the ticket section lists these */
-  tiers: [] as TicketTier[],
+  /**
+   * One ticket type, from the owner (30/11/2026): 50.000đ, 50 tickets.
+   * Keep in step with TIERS in docs/admission-sheet.gs — that script is what
+   * charges and stops overselling.
+   */
+  tiers: [
+    { id: "standard", name: { vi: "Vé tham dự", en: "Admission ticket" }, note: { vi: "", en: "" }, price: 50000, capacity: 50 },
+  ] as TicketTier[],
   maxPerOrder: 4,
 
   /** the account buyers transfer to; the QR is built from it on the page */

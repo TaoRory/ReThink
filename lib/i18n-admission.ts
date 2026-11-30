@@ -73,6 +73,10 @@ export type AdmissionCopy = {
     heading: string;
     soonBadge: string;
     soonBody: string;
+    /** rows printed on the ticket */
+    priceRow: string;
+    stockRow: string;
+    stockValue: string;
     follow: string;
     soldout: string;
     closed: string;
@@ -223,7 +227,10 @@ const vi: AdmissionCopy = {
     kicker: "Vé",
     heading: "Giữ một ghế trong bồi thẩm đoàn",
     soonBadge: "Sắp mở bán",
-    soonBody: "Giá vé, địa điểm và giờ bắt đầu sẽ được công bố khi mở bán. Theo dõi trang Facebook của ReThink để không lỡ đợt đầu tiên.",
+    soonBody: "Theo dõi trang Facebook của ReThink để biết thời điểm mở bán.",
+    priceRow: "Giá vé",
+    stockRow: "Số lượng",
+    stockValue: "{n} vé",
     follow: "Theo dõi ReThink trên Facebook",
     soldout: "Đã hết vé",
     closed: "Đã đóng bán vé",
@@ -366,7 +373,10 @@ const en: AdmissionCopy = {
     kicker: "Tickets",
     heading: "Take a seat on the jury",
     soonBadge: "On sale soon",
-    soonBody: "Prices, venue and start time will be announced when sales open. Follow ReThink on Facebook so you don't miss the first round.",
+    soonBody: "Follow ReThink on Facebook to hear when sales open.",
+    priceRow: "Price",
+    stockRow: "Quantity",
+    stockValue: "{n} tickets",
     follow: "Follow ReThink on Facebook",
     soldout: "Sold out",
     closed: "Sales closed",

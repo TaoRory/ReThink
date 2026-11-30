@@ -1027,7 +1027,7 @@
   color: #fff;
 }
 .adm-badge-rows > div:nth-child(2),
-.adm-badge-rows > div:nth-child(5) {
+.adm-badge-rows > div:last-child {
   grid-column: 1 / -1;
 }
 /* "Juror: You" is the line the card is made out to */

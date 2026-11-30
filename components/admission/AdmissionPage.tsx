@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { Playfair_Display } from "next/font/google";
 import "@/app/admission.css";
-import { ADMISSION, admissionDate } from "@/lib/admission-config";
+import { ADMISSION, admissionDate, vnd } from "@/lib/admission-config";
 import { dict, type Locale } from "@/lib/i18n";
 import { CaseFile } from "./CaseFile";
 import { HeroScene } from "./HeroScene";
@@ -49,6 +49,17 @@ export function AdmissionPage({ locale }: { locale: Locale }) {
   const minutes = ADMISSION.durationMin;
   const durationRows: [string, string][] = minutes
     ? [[t.summons.cardRows.duration, t.durationUnit.replace("{n}", String(minutes))]]
+    : [];
+  // price and stock come from the ticket types (one today); a price range if there are several
+  const prices = ADMISSION.tiers.map((x) => x.price);
+  const saleRows: [string, string][] = prices.length
+    ? [
+        [
+          t.tickets.priceRow,
+          Math.min(...prices) === Math.max(...prices) ? vnd(prices[0]) : `${vnd(Math.min(...prices))} – ${vnd(Math.max(...prices))}`,
+        ],
+        [t.tickets.stockRow, t.tickets.stockValue.replace("{n}", String(ADMISSION.tiers.reduce((a, x) => a + x.capacity, 0)))],
+      ]
     : [];
   const facts = minutes ? [{ n: String(minutes), label: t.summons.durationFact }, ...t.summons.facts] : t.summons.facts;
 
@@ -143,6 +154,7 @@ export function AdmissionPage({ locale }: { locale: Locale }) {
                 ...durationRows,
                 [t.summons.cardRows.time, time],
                 [t.summons.cardRows.venue, venue],
+                ...saleRows,
               ],
               serial,
             }}

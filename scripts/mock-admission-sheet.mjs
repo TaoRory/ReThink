@@ -10,7 +10,7 @@
 import http from "node:http";
 
 const PORT = Number(process.argv[2] || 4011);
-const TIERS = { standard: { price: 100000, capacity: 5 }, supporter: { price: 200000, capacity: 2 } };
+const TIERS = { standard: { price: 50000, capacity: 50 } };
 const MAX_PER_ORDER = 4;
 const EMAIL_RE = /^[^\s@,;<>()]+@[^\s@,;<>()]+\.[a-z]{2,}$/i;
 const PHONE_RE = /^0(3[2-9]|5[25689]|7[06-9]|8[1-9]|9[0-46-9])\d{7}$/;

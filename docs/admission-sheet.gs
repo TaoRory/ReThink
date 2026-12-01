@@ -177,7 +177,7 @@ function doPost(e) {
       total,
       safe_(name),
       safe_(email),
-      "'" + phone,
+      phone, // the column is formatted as text (see tab_), so the leading 0 stays
       ST.pending,
       "",
       "",

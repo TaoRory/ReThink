@@ -32,7 +32,8 @@ Mã BIN một số ngân hàng (kiểm tra lại trên app ngân hàng trước 
 
 ## Bắt buộc thử trước khi công bố
 - Tự đặt một đơn thật bằng email của mình. **Quét mã QR bằng app ngân hàng** và kiểm tra app hiện đúng tên chủ tài khoản, số tiền và nội dung `ADM…`. Không cần chuyển tiền.
-- Chọn "Đã thanh toán" cho đơn đó, kiểm tra email vé về đúng. Sau đó đổi sang **Đã huỷ** để trả lại ghế.
+- Chọn "Đã thanh toán" cho đơn đó, kiểm tra email vé về đúng (xem cả mục thư rác).
+- Thử xong thì **xoá hẳn các dòng thử** trong tab "Đơn vé" (chuột phải số dòng → Delete row). Đổi sang "Đã huỷ" chỉ trả lại ghế, còn mã đơn và mã vé đã dùng vẫn bị tính; xoá dòng thì đơn thật đầu tiên mới là `ADM0001` và vé `ADM-001`.
 
 ## Vận hành hằng ngày
 - **Đối soát:** khớp nội dung chuyển khoản `ADM….` và số tiền với cột "Mã đơn" và "Tổng tiền" → chọn **Đã thanh toán**. Thiếu tiền hoặc sai nội dung thì ghi vào cột "Ghi chú" và liên hệ người mua qua SĐT.

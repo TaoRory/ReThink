@@ -24,11 +24,12 @@ export type BankAccount = {
   bin: string;
   bankName: string;
   account: string;
-  holder: string;
+  /** account holder's name; the row is left out of the payment panel while it is empty */
+  holder?: string;
 };
 
 export const ADMISSION = {
-  status: "soon" as SaleStatus,
+  status: "open" as SaleStatus,
 
   /** ISO date; `dateTentative` shows "(dự kiến)" next to it */
   date: "2026-12-18",
@@ -56,7 +57,12 @@ export const ADMISSION = {
   maxPerOrder: 4,
 
   /** the account buyers transfer to; the QR is built from it on the page */
-  bank: null as BankAccount | null,
+  /**
+   * Techcombank, read from the owner's own VietQR image (01/12/2026): BIN 970407,
+   * account 6818687068. The holder's name is not in that QR; add `holder` when
+   * the owner sends it.
+   */
+  bank: { bin: "970407", bankName: "Techcombank", account: "6818687068" } as BankAccount | null,
 };
 
 /** the Apps Script web app that records orders (docs/admission-sheet.gs) */

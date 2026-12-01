@@ -40,7 +40,8 @@ Plan đã được owner duyệt ngày 28/11/2026. Tick ô khi xong và ghi comm
 - [x] 5d. Thông tin vé (owner, 30/11): 50.000đ · 50 vé · Student Hub VinUniversity; giờ bắt đầu owner cập nhật sau. Một hạng vé, tên "Vé tham dự" (mình đặt), tối đa 4 vé/đơn (mặc định của mình, chưa được xác nhận). Đã điền vào `lib/admission-config.ts` và `TIERS` của `docs/admission-sheet.gs`. Vẫn `status: "soon"`: còn thiếu tài khoản nhận tiền và Sheet.
 - [x] 5e. Owner 01/12: bỏ cả phần cán cân + hai câu hỏi (`Weighing.tsx` đã xoá; lấy lại từ commit `7d0465a`); thêm khối "Lưu ý" (5 dòng, nguyên văn owner) dưới tấm vé. Nhãn "Lưu ý" và bản tiếng Anh là của mình.
 - [x] 5f. Owner 01/12: giờ **17:30 – 19:00** (config + `EVENT.time` trong script). `durationMin` vẫn `null`: không tự suy thời lượng từ khung giờ.
-- [ ] 6. Owner cài Sheet + cung cấp thông tin vé → `status: "open"`.
+- [x] 5g. Owner 01/12: đã cài Sheet + Apps Script + biến Vercel `NEXT_PUBLIC_ADM_FORM_URL`; gửi ảnh VietQR Techcombank → đọc ra BIN 970407, STK 6818687068 (QR không có tên chủ TK nên dòng đó ẩn tới khi có). `status: "open"`. Mã QR do chính trang tạo đã được giải mã lại: khớp BIN, STK, số tiền, nội dung và CRC.
+- [ ] 6. Chờ owner: tên chủ tài khoản; đặt đơn thử + quét QR bằng app ngân hàng + đánh dấu "Đã thanh toán" xem email vé; xoá dòng thử; bỏ chữ "dự kiến" khi ngày đã chốt.
 
 ## Luật
 - Chỉ animate `transform`/`opacity` (`clip-path` cho hiệu ứng một lần). Vòng lặp nằm trên `<img>` bên trong, tween cuộn nằm trên lớp ngoài.

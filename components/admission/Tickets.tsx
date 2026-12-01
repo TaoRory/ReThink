@@ -330,8 +330,8 @@ function Payment({ copy, order, tierName, onAgain }: { copy: Copy; order: Order;
     [copy.memo, order.order, true],
     [copy.bank, bank.bankName, false],
     [copy.account, bank.account, true],
-    [copy.holder, bank.holder, false],
-  ];
+    [copy.holder, bank.holder ?? "", false],
+  ].filter(([, v]) => v) as [string, string, boolean][];
 
   return (
     <div className="adm-panel mx-auto grid max-w-5xl gap-10 p-6 sm:p-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]" aria-live="polite">

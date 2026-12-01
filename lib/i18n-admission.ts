@@ -3,8 +3,7 @@
  *
  * Source: the event brief slides (../TheAdmission/Content), then the
  * organisers' feedback of 29/11/2026 (../TheAdmission/Feedbacks), which
- * replaced the summons text, the storyline, the two questions and the
- * highlights. Vietnamese lines marked "feedback" are verbatim from that file.
+ * replaced the summons text, the storyline and the highlights. Vietnamese lines marked "feedback" are verbatim from that file.
  * The English version, and the Vietnamese glosses of the three verdicts, are
  * ours and wait for the owner's check.
  * Facts that are not decided yet (price, venue, time) live in
@@ -53,7 +52,6 @@ export type AdmissionCopy = {
     sealed: string;
   };
 
-  questions: { items: string[] };
 
   highlights: { kicker: string; heading: string; items: { name: string; text: string }[] };
 
@@ -121,6 +119,9 @@ export type AdmissionCopy = {
     again: string;
   };
 
+  /** printed under the ticket */
+  disclaimer: { heading: string; items: string[] };
+
   credits: string;
 };
 
@@ -186,14 +187,6 @@ const vi: AdmissionCopy = {
     stamp: "Đơn tố cáo ẩn danh",
     fileLabel: "Hồ sơ",
     sealed: "Niêm phong · mở tại phiên tòa",
-  },
-
-  questions: {
-    // feedback, trang 5
-    items: [
-      "Khi nhìn vào thành công hay sai lầm của một người, liệu chúng ta đã hiểu hết câu chuyện phía sau để có thể đưa ra một phán xét công bằng?",
-      "Khi thành công được tạo nên bởi cả năng lực và đặc quyền, điều gì mới thực sự là “xứng đáng”?",
-    ],
   },
 
   highlights: {
@@ -272,6 +265,18 @@ const vi: AdmissionCopy = {
     again: "Đặt đơn khác",
   },
 
+  // owner, 01/12/2026 — verbatim
+  disclaimer: {
+    heading: "Lưu ý",
+    items: [
+      "The Admission là dự án trải nghiệm xã hội độc lập do ReThink thực hiện, không đại diện cho quan điểm của bất kỳ cơ quan pháp luật hay tổ chức giáo dục nào.",
+      "The Admission là phiên tòa xã hội giả lập, không định hướng quá nặng nề về mặt pháp lý mà tập trung truyền tải thông điệp xã hội.",
+      "Toàn bộ câu chuyện và nhân vật đều được thiết lập hư cấu, hoàn toàn không nhắm tới bất kỳ cá nhân, ngôi trường hay quốc gia nào.",
+      "Mọi lập luận và bằng chứng được đưa ra nhằm phản ánh sự đa chiều của vấn đề, không đại diện cho quan điểm của Ban Tổ Chức.",
+      "Khán giả tham gia phiên tòa với tâm thế chia sẻ góc nhìn, tư duy và cách nhìn nhận vấn đề, thay vì quá đặt nặng tính chất pháp lý.",
+    ],
+  },
+
   credits: "The Admission là sự kiện do ReThink — tổ chức sinh viên của VinUni — tổ chức.",
 };
 
@@ -334,13 +339,6 @@ const en: AdmissionCopy = {
     stamp: "Anonymous complaint",
     fileLabel: "File",
     sealed: "Sealed · opened in court",
-  },
-
-  questions: {
-    items: [
-      "When we look at someone's success or mistake, do we understand enough of the story behind it to judge them fairly?",
-      "When success is built on both ability and privilege, what is truly “deserved”?",
-    ],
   },
 
   highlights: {
@@ -416,6 +414,17 @@ const en: AdmissionCopy = {
     qrAlt: "VietQR code to pay for order {order}",
     after: "Keep the transfer note exactly as it is so the organisers can match your payment. Once they confirm it, your tickets will be sent to {email}.",
     again: "Place another order",
+  },
+
+  disclaimer: {
+    heading: "Disclaimer",
+    items: [
+      "The Admission is an independent social-experience project by ReThink and does not represent the views of any legal authority or educational institution.",
+      "The Admission is a simulated social court. It does not lean heavily on the legal side; it focuses on conveying a social message.",
+      "The whole story and all characters are fictional and are not aimed at any individual, school or country.",
+      "All arguments and evidence presented are meant to reflect the many sides of the issue and do not represent the views of the organisers.",
+      "Audience members take part in the trial to share their perspectives, their thinking and how they see the issue, rather than to dwell on its legal nature.",
+    ],
   },
 
   credits: "The Admission is organised by ReThink, a VinUniversity student organisation.",

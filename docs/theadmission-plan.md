@@ -38,6 +38,7 @@ Plan đã được owner duyệt ngày 28/11/2026. Tick ô khi xong và ghi comm
   - Trang 7: tiêu đề + 4 điểm nhấn mới ("Audience Interaction" → "Jury Decision").
   - Chưa rõ, chờ BTC: "5 lần bỏ phiếu" (lấy từ brief cũ); phần "Phán quyết của bạn" với 3 phương án A/B/C có lộ trước không.
 - [x] 5d. Thông tin vé (owner, 30/11): 50.000đ · 50 vé · Student Hub VinUniversity; giờ bắt đầu owner cập nhật sau. Một hạng vé, tên "Vé tham dự" (mình đặt), tối đa 4 vé/đơn (mặc định của mình, chưa được xác nhận). Đã điền vào `lib/admission-config.ts` và `TIERS` của `docs/admission-sheet.gs`. Vẫn `status: "soon"`: còn thiếu tài khoản nhận tiền và Sheet.
+- [x] 5e. Owner 01/12: bỏ cả phần cán cân + hai câu hỏi (`Weighing.tsx` đã xoá; lấy lại từ commit `7d0465a`); thêm khối "Lưu ý" (5 dòng, nguyên văn owner) dưới tấm vé. Nhãn "Lưu ý" và bản tiếng Anh là của mình.
 - [ ] 6. Owner cài Sheet + cung cấp thông tin vé → `status: "open"`.
 
 ## Luật

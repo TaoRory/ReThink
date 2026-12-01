@@ -10,7 +10,6 @@ import { MotionFlag } from "./MotionFlag";
 import { Summons } from "./Summons";
 import { Tickets } from "./Tickets";
 import { Verdict } from "./Verdict";
-import { Weighing } from "./Weighing";
 
 /** the event's display serif — loaded on this route only */
 const serif = Playfair_Display({
@@ -32,8 +31,7 @@ const HL_ART = [
 /**
  * The Admission — scroll story in scenes (docs/theadmission-plan.md):
  * 0 lids open · 1 hero, push into the pupil · 2 summons + Jury Card ·
- * 3 case file · 4 the questions weighed · 5 highlights · 6 your verdict ·
- * 7 tickets. (The minute-by-minute programme was removed on the organisers'
+ * 3 case file · 4 highlights · 5 your verdict · 6 tickets + disclaimer. (The minute-by-minute programme was removed on the organisers'
  * request: it gave away what the audience is meant to discover in court.)
  */
 export function AdmissionPage({ locale }: { locale: Locale }) {
@@ -108,9 +106,7 @@ export function AdmissionPage({ locale }: { locale: Locale }) {
 
       <CaseFile copy={t.case} />
 
-      <Weighing copy={t.questions} />
-
-      {/* ============ 5. HIGHLIGHTS — each with a piece of the KV, watched by its eyes ============ */}
+      {/* ============ 4. HIGHLIGHTS — each with a piece of the KV, watched by its eyes ============ */}
       <section className="adm-sec adm-shafts">
         <div className="adm-wrap">
           <div className="flex flex-wrap items-end justify-between gap-8" data-reveal>
@@ -142,7 +138,7 @@ export function AdmissionPage({ locale }: { locale: Locale }) {
 
       <Verdict copy={t.verdict} />
 
-      {/* ============ 7. TICKETS ============ */}
+      {/* ============ 6. TICKETS + DISCLAIMER ============ */}
       <section id="tickets" className="adm-sec adm-tickets-sec scroll-mt-16">
         <div className="adm-wrap">
           <Tickets
@@ -159,7 +155,15 @@ export function AdmissionPage({ locale }: { locale: Locale }) {
               serial,
             }}
           />
-          <p className="mt-12 text-center text-sm text-[color:var(--adm-text-2)]">{t.credits}</p>
+          <div className="adm-disclaimer">
+            <h3 className="adm-disclaimer-head">{t.disclaimer.heading}</h3>
+            <ul>
+              {t.disclaimer.items.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          </div>
+          <p className="mt-10 text-center text-sm text-[color:var(--adm-text-2)]">{t.credits}</p>
         </div>
       </section>
     </div>

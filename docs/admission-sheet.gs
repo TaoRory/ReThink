@@ -37,7 +37,7 @@ const MAX_PER_ORDER = 4;
 const EVENT = {
   name: "The Admission — Interactive Social Court",
   date: "18/12/2026",
-  time: "",
+  time: "17:30 – 19:00",
   venue: "Student Hub VinUniversity",
   organiser: "ReThink — VinUniversity",
 };

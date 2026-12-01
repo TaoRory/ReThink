@@ -41,8 +41,8 @@ export const ADMISSION = {
    */
   durationMin: null as number | null,
 
-  /** "18:30" once confirmed */
-  time: null as string | null,
+  /** from the owner, 01/12/2026 */
+  time: "17:30 – 19:00" as string | null,
   venue: { vi: "Student Hub VinUniversity", en: "Student Hub, VinUniversity" } as { vi: string; en: string } | null,
 
   /**

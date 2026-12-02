@@ -89,7 +89,6 @@ export type AdmissionCopy = {
     /** the "tickets left" meter at the top of the sale form */
     seatsTitle: string;
     seatsOf: string;
-    seatsAuto: string;
     seatsLow: string;
     seatsError: string;
     seatsRetry: string;
@@ -242,7 +241,6 @@ const vi: AdmissionCopy = {
     tierSoldout: "Hết vé",
     seatsTitle: "Số vé còn lại",
     seatsOf: "/ {total} vé",
-    seatsAuto: "Tự cập nhật mỗi phút",
     seatsLow: "Sắp hết vé",
     seatsError: "Chưa lấy được số vé còn lại.",
     seatsRetry: "Thử lại",
@@ -399,7 +397,6 @@ const en: AdmissionCopy = {
     tierSoldout: "Sold out",
     seatsTitle: "Tickets left",
     seatsOf: "/ {total} tickets",
-    seatsAuto: "Updates every minute",
     seatsLow: "Almost sold out",
     seatsError: "Couldn't load the number of tickets left.",
     seatsRetry: "Try again",

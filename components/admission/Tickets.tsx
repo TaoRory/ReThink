@@ -349,9 +349,7 @@ function SeatsLeft({
     <div className={`adm-seats ${low || out ? "is-low" : ""}`} role="status">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <span className="adm-seats-title">{copy.seatsTitle}</span>
-        <span className="adm-seats-note">
-          {out ? copy.soldout : low ? copy.seatsLow : remaining === null ? "" : copy.seatsAuto}
-        </span>
+        {(out || low) && <span className="adm-seats-note">{out ? copy.soldout : copy.seatsLow}</span>}
       </div>
       <p className="mt-2 flex items-baseline gap-3">
         <span className="adm-seats-n adm-serif">{remaining ?? "–"}</span>

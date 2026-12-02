@@ -86,6 +86,13 @@ export type AdmissionCopy = {
     left: string;
     leftLoading: string;
     tierSoldout: string;
+    /** the "tickets left" meter at the top of the sale form */
+    seatsTitle: string;
+    seatsOf: string;
+    seatsAuto: string;
+    seatsLow: string;
+    seatsError: string;
+    seatsRetry: string;
     qty: string;
     qtyLess: string;
     qtyMore: string;
@@ -230,9 +237,15 @@ const vi: AdmissionCopy = {
     admit: "Admit one",
     juror: "Bồi thẩm",
     tierLegend: "Hạng vé",
-    left: "Còn {n} ghế",
-    leftLoading: "Đang kiểm tra số ghế…",
+    left: "Còn {n} vé",
+    leftLoading: "Đang kiểm tra số vé…",
     tierSoldout: "Hết vé",
+    seatsTitle: "Số vé còn lại",
+    seatsOf: "/ {total} vé",
+    seatsAuto: "Tự cập nhật mỗi phút",
+    seatsLow: "Sắp hết vé",
+    seatsError: "Chưa lấy được số vé còn lại.",
+    seatsRetry: "Thử lại",
     qty: "Số vé",
     qtyLess: "Bớt một vé",
     qtyMore: "Thêm một vé",
@@ -381,9 +394,15 @@ const en: AdmissionCopy = {
     admit: "Admit one",
     juror: "Juror",
     tierLegend: "Ticket type",
-    left: "{n} seats left",
-    leftLoading: "Checking seats…",
+    left: "{n} tickets left",
+    leftLoading: "Checking tickets…",
     tierSoldout: "Sold out",
+    seatsTitle: "Tickets left",
+    seatsOf: "/ {total} tickets",
+    seatsAuto: "Updates every minute",
+    seatsLow: "Almost sold out",
+    seatsError: "Couldn't load the number of tickets left.",
+    seatsRetry: "Try again",
     qty: "Tickets",
     qtyLess: "One ticket fewer",
     qtyMore: "One more ticket",

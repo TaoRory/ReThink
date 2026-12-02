@@ -41,6 +41,7 @@ Plan đã được owner duyệt ngày 28/11/2026. Tick ô khi xong và ghi comm
 - [x] 5e. Owner 01/12: bỏ cả phần cán cân + hai câu hỏi (`Weighing.tsx` đã xoá; lấy lại từ commit `7d0465a`); thêm khối "Lưu ý" (5 dòng, nguyên văn owner) dưới tấm vé. Nhãn "Lưu ý" và bản tiếng Anh là của mình.
 - [x] 5f. Owner 01/12: giờ **17:30 – 19:00** (config + `EVENT.time` trong script). `durationMin` vẫn `null`: không tự suy thời lượng từ khung giờ.
 - [x] 5g. Owner 01/12: đã cài Sheet + Apps Script + biến Vercel `NEXT_PUBLIC_ADM_FORM_URL`; gửi ảnh VietQR Techcombank → đọc ra BIN 970407, STK 6818687068 (QR không có tên chủ TK nên dòng đó ẩn tới khi có). `status: "open"`. Mã QR do chính trang tạo đã được giải mã lại: khớp BIN, STK, số tiền, nội dung và CRC.
+- [x] 5h. Owner 02/12: form bán vé hiện rõ số vé còn lại (khối "Số vé còn lại" x/50 + thanh; tự cập nhật mỗi phút khi form đang trên màn hình và khi quay lại tab; sắp hết ≤20%; hết vé khoá nút; lỗi tải có nút Thử lại). Đơn vị đổi "ghế" → "vé". Không cần sửa Apps Script. Đã thử đủ trạng thái với server giả.
 - [ ] 6. Chờ owner: tên chủ tài khoản; đặt đơn thử + quét QR bằng app ngân hàng + đánh dấu "Đã thanh toán" xem email vé; xoá dòng thử; bỏ chữ "dự kiến" khi ngày đã chốt.
 
 ## Luật

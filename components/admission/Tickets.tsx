@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import qrcode from "qrcode-generator";
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { ADM_FORM_URL, ADMISSION, vnd } from "@/lib/admission-config";
 import type { AdmissionCopy } from "@/lib/i18n-admission";
 import { normalizePhone } from "@/lib/halloween-games";
@@ -84,6 +84,9 @@ function Sale({ copy, locale }: { copy: Copy; locale: "vi" | "en" }) {
   const [tierId, setTierId] = useState(tiers[0].id);
   const [qty, setQty] = useState(1);
   const [left, setLeft] = useState<Record<string, number> | null>(null);
+  const [leftFailed, setLeftFailed] = useState(false);
+  const fetching = useRef(false);
+  const formRef = useRef<HTMLFormElement>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<"idle" | "sending">("idle");
   const [order, setOrder] = useState<Order | null>(null);
@@ -93,16 +96,51 @@ function Sale({ copy, locale }: { copy: Copy; locale: "vi" | "en" }) {
   const maxQty = Math.max(1, Math.min(ADMISSION.maxPerOrder, leftFor(tier.id) ?? ADMISSION.maxPerOrder));
 
   const loadLeft = useCallback(async () => {
+    if (fetching.current) return;
+    fetching.current = true;
+    const stop = new AbortController();
+    const timer = setTimeout(() => stop.abort(), 20000);
     try {
-      const res = await fetch(`${ADM_FORM_URL}${ADM_FORM_URL.includes("?") ? "&" : "?"}action=availability`);
+      const res = await fetch(`${ADM_FORM_URL}${ADM_FORM_URL.includes("?") ? "&" : "?"}action=availability`, {
+        signal: stop.signal,
+        cache: "no-store",
+      });
       const json = await res.json();
-      if (json?.ok && json.left) setLeft(json.left as Record<string, number>);
+      if (!json?.ok || !json.left) throw new Error("no counts");
+      setLeft(json.left as Record<string, number>);
+      setLeftFailed(false);
       // the organisers paused sales in the sheet script (SALES_OPEN = false)
-      if (json?.ok && json.open === false) setErrors({ form: copy.errClosed });
+      if (json.open === false) setErrors({ form: copy.errClosed });
     } catch {
-      /* no counts: the script still refuses an order that does not fit */
+      // keep the last numbers if we have them; the script still refuses an order that does not fit
+      setLeftFailed(true);
+    } finally {
+      clearTimeout(timer);
+      fetching.current = false;
     }
   }, [copy.errClosed]);
+
+  // keep the meter honest: once a minute while the form is on screen and the tab
+  // is in front, and again as soon as the visitor comes back to the tab
+  useEffect(() => {
+    const el = formRef.current;
+    if (!el) return;
+    let onScreen = false;
+    const seen = new IntersectionObserver(([e]) => (onScreen = e.isIntersecting));
+    seen.observe(el);
+    const every = setInterval(() => {
+      if (onScreen && document.visibilityState === "visible") void loadLeft();
+    }, 60000);
+    const back = () => {
+      if (document.visibilityState === "visible") void loadLeft();
+    };
+    document.addEventListener("visibilitychange", back);
+    return () => {
+      seen.disconnect();
+      clearInterval(every);
+      document.removeEventListener("visibilitychange", back);
+    };
+  }, [loadLeft, order]);
 
   useEffect(() => {
     void loadLeft();
@@ -111,6 +149,10 @@ function Sale({ copy, locale }: { copy: Copy; locale: "vi" | "en" }) {
       if (saved) setOrder(JSON.parse(saved) as Order);
     } catch {}
   }, [loadLeft]);
+
+  const capacity = tiers.reduce((a, t) => a + t.capacity, 0);
+  const remaining = left ? tiers.reduce((a, t) => a + Math.min(t.capacity, Math.max(0, left[t.id] ?? 0)), 0) : null;
+  const soldOut = remaining === 0;
 
   // a smaller stock can make the chosen number too big
   useEffect(() => {
@@ -192,6 +234,7 @@ function Sale({ copy, locale }: { copy: Copy; locale: "vi" | "en" }) {
 
   return (
     <form
+      ref={formRef}
       onSubmit={submit}
       // a field's error goes away as soon as it is edited
       onInput={(e) => {
@@ -206,7 +249,9 @@ function Sale({ copy, locale }: { copy: Copy; locale: "vi" | "en" }) {
         <p className="adm-kicker">{copy.kicker}</p>
         <h2 className="adm-serif mt-4 text-[clamp(2rem,3.4vw,2.9rem)] leading-tight">{copy.heading}</h2>
 
-        <fieldset className="mt-8">
+        <SeatsLeft copy={copy} remaining={remaining} capacity={capacity} failed={leftFailed} onRetry={loadLeft} />
+
+        <fieldset className="mt-6">
           <legend className="text-xs font-semibold uppercase tracking-[0.24em] text-[color:var(--adm-cyan)]">{copy.tierLegend}</legend>
           <div className="mt-3 grid gap-3">
             {tiers.map((t) => {
@@ -228,9 +273,12 @@ function Sale({ copy, locale }: { copy: Copy; locale: "vi" | "en" }) {
                     <span className="adm-serif text-xl text-[color:var(--adm-pink)]">{vnd(t.price)}</span>
                   </span>
                   {t.note[locale] && <span className="mt-1 block text-sm text-[color:var(--adm-text-2)]">{t.note[locale]}</span>}
-                  <span className="mt-2 block text-xs font-semibold uppercase tracking-[0.18em] text-[color:var(--adm-cyan)]">
-                    {l === null ? copy.leftLoading : out ? copy.tierSoldout : copy.left.replace("{n}", String(l))}
-                  </span>
+                  {/* with one ticket type the meter above already says this */}
+                  {tiers.length > 1 && (
+                    <span className="mt-2 block text-xs font-semibold uppercase tracking-[0.18em] text-[color:var(--adm-cyan)]">
+                      {l === null ? copy.leftLoading : out ? copy.tierSoldout : copy.left.replace("{n}", String(l))}
+                    </span>
+                  )}
                 </label>
               );
             })}
@@ -272,11 +320,56 @@ function Sale({ copy, locale }: { copy: Copy; locale: "vi" | "en" }) {
             {errors.form}
           </p>
         )}
-        <button type="submit" className="adm-btn adm-btn-solid w-full" disabled={status === "sending"}>
-          {status === "sending" ? copy.sending : `${copy.submit} · ${vnd(tier.price * qty)}`}
+        <button type="submit" className="adm-btn adm-btn-solid w-full" disabled={status === "sending" || soldOut}>
+          {soldOut ? copy.soldout : status === "sending" ? copy.sending : `${copy.submit} · ${vnd(tier.price * qty)}`}
         </button>
       </div>
     </form>
+  );
+}
+
+/** how many tickets are left, as counted by the order sheet */
+function SeatsLeft({
+  copy,
+  remaining,
+  capacity,
+  failed,
+  onRetry,
+}: {
+  copy: Copy;
+  remaining: number | null;
+  capacity: number;
+  failed: boolean;
+  onRetry: () => void;
+}) {
+  const out = remaining === 0;
+  const low = remaining !== null && !out && remaining <= Math.max(5, Math.round(capacity * 0.2));
+  const share = remaining === null || !capacity ? 0 : remaining / capacity;
+  return (
+    <div className={`adm-seats ${low || out ? "is-low" : ""}`} role="status">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+        <span className="adm-seats-title">{copy.seatsTitle}</span>
+        <span className="adm-seats-note">
+          {out ? copy.soldout : low ? copy.seatsLow : remaining === null ? "" : copy.seatsAuto}
+        </span>
+      </div>
+      <p className="mt-2 flex items-baseline gap-3">
+        <span className="adm-seats-n adm-serif">{remaining ?? "–"}</span>
+        <span className="text-base font-semibold text-[color:var(--adm-text-2)]">{copy.seatsOf.replace("{total}", String(capacity))}</span>
+      </p>
+      <div className="adm-seats-bar" aria-hidden="true">
+        <div style={{ transform: `scaleX(${share})` }} />
+      </div>
+      {remaining === null && !failed && <p className="mt-2 text-sm text-[color:var(--adm-text-2)]">{copy.leftLoading}</p>}
+      {remaining === null && failed && (
+        <p className="mt-2 flex flex-wrap items-center gap-3 text-sm text-[color:var(--adm-text-2)]">
+          {copy.seatsError}
+          <button type="button" className="adm-copy" onClick={onRetry}>
+            {copy.seatsRetry}
+          </button>
+        </p>
+      )}
+    </div>
   );
 }
 

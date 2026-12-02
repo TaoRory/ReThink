@@ -1772,3 +1772,59 @@
   background: var(--adm-pink);
 }
 
+/* --- tickets left: the meter at the top of the sale form --- */
+.adm-seats {
+  margin-top: 26px;
+  border: 1px solid rgba(104, 223, 255, 0.45);
+  border-radius: 18px;
+  padding: 16px 18px 18px;
+  background: linear-gradient(150deg, rgba(104, 223, 255, 0.14), rgba(5, 6, 31, 0.55) 70%);
+}
+.adm-seats-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--adm-cyan);
+}
+.adm-seats-note {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--adm-text-2);
+}
+.adm-seats-n {
+  font-size: 3.6rem;
+  font-variant-numeric: lining-nums;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 0 26px rgba(104, 223, 255, 0.55);
+}
+.adm-seats-bar {
+  height: 8px;
+  margin-top: 12px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(238, 240, 255, 0.14);
+}
+.adm-seats-bar > div {
+  height: 100%;
+  background: linear-gradient(90deg, var(--adm-cyan), var(--adm-pink));
+  transform-origin: 0 50%;
+  transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.adm-seats.is-low {
+  border-color: rgba(247, 166, 255, 0.7);
+  background: linear-gradient(150deg, rgba(247, 166, 255, 0.18), rgba(5, 6, 31, 0.55) 70%);
+}
+.adm-seats.is-low .adm-seats-note,
+.adm-seats.is-low .adm-seats-title {
+  color: var(--adm-pink);
+}
+.adm-seats.is-low .adm-seats-n {
+  text-shadow: 0 0 26px rgba(247, 166, 255, 0.7);
+}
+@media (prefers-reduced-motion: reduce) {
+  .adm-seats-bar > div {
+    transition: none;
+  }
+}

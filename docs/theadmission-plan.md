@@ -42,7 +42,7 @@ Plan đã được owner duyệt ngày 28/11/2026. Tick ô khi xong và ghi comm
 - [x] 5f. Owner 01/12: giờ **17:30 – 19:00** (config + `EVENT.time` trong script). `durationMin` vẫn `null`: không tự suy thời lượng từ khung giờ.
 - [x] 5g. Owner 01/12: đã cài Sheet + Apps Script + biến Vercel `NEXT_PUBLIC_ADM_FORM_URL`; gửi ảnh VietQR Techcombank → đọc ra BIN 970407, STK 6818687068 (QR không có tên chủ TK nên dòng đó ẩn tới khi có). `status: "open"`. Mã QR do chính trang tạo đã được giải mã lại: khớp BIN, STK, số tiền, nội dung và CRC.
 - [x] 5h. Owner 02/12: form bán vé hiện rõ số vé còn lại (khối "Số vé còn lại" x/50 + thanh; tự cập nhật mỗi phút khi form đang trên màn hình và khi quay lại tab; sắp hết ≤20%; hết vé khoá nút; lỗi tải có nút Thử lại). Đơn vị đổi "ghế" → "vé". Không cần sửa Apps Script. Đã thử đủ trạng thái với server giả.
-- [x] 5i. Owner 02/12 (xưng "chị"): thêm ô Trường/Đại học (bắt buộc), tải ảnh chuyển khoản sau khi đặt (ảnh vào ô Sheet, cách làm như Halloween), combo "từ 3 vé còn 45k/vé" (owner viết "trên 3 vé" + "combo 3" → làm là từ 3 vé, **chờ xác nhận**). Script v2 (3 cột mới ở cuối, tương thích trang cũ). Thứ tự: owner cập nhật script (v=2) TRƯỚC, rồi mới push web.
+- [x] 5i. Owner 02/12 (xưng "chị"): thêm ô Trường/Đại học (bắt buộc), tải ảnh chuyển khoản sau khi đặt (ảnh vào ô Sheet, cách làm như Halloween), combo "từ 3 vé còn 45k/vé" (owner viết "trên 3 vé" + "combo 3" → làm là từ 3 vé; owner **xác nhận 03/12: từ 3 vé trở lên**). Script v2 (3 cột mới ở cuối, tương thích trang cũ). Thứ tự: owner cập nhật script (v=2) TRƯỚC, rồi mới push web.
 - [ ] 6. Chờ owner: tên chủ tài khoản; đặt đơn thử + quét QR bằng app ngân hàng + đánh dấu "Đã thanh toán" xem email vé; xoá dòng thử; bỏ chữ "dự kiến" khi ngày đã chốt.
 
 ## Luật

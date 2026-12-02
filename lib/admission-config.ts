@@ -65,7 +65,7 @@ export const ADMISSION = {
       note: { vi: "", en: "" },
       price: 50000,
       capacity: 50,
-      // owner, 02/12/2026: "combo 3" — 45.000đ a seat from 3 seats in one order
+      // owner, 02/12/2026: "combo 3" — 45.000đ a seat from 3 seats in one order (confirmed 03/12: 3 or more)
       combo: { minQty: 3, price: 45000 },
     },
   ] as TicketTier[],

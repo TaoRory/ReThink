@@ -1828,3 +1828,42 @@
     transition: none;
   }
 }
+
+/* --- tickets: the combo price and the transfer-proof upload --- */
+.adm-combo {
+  display: inline-block;
+  margin-top: 10px;
+  border: 1px dashed rgba(104, 223, 255, 0.6);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--adm-cyan);
+}
+.adm-combo.is-on {
+  border-style: solid;
+  border-color: var(--adm-pink);
+  background: var(--adm-pink);
+  color: var(--adm-night);
+}
+.adm-proof {
+  margin-top: 24px;
+  border: 1px solid rgba(247, 166, 255, 0.55);
+  border-radius: 18px;
+  padding: 18px;
+  background: linear-gradient(150deg, rgba(247, 166, 255, 0.14), rgba(5, 6, 31, 0.55) 70%);
+}
+.adm-proof-preview {
+  display: block;
+  max-width: 100%;
+  max-height: 280px;
+  margin-top: 14px;
+  border-radius: 12px;
+}
+.adm-file:focus-visible + label {
+  outline: 2px solid var(--adm-cyan);
+  outline-offset: 3px;
+}
+.adm-file + label {
+  cursor: pointer;
+}

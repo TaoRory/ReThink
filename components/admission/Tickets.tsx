@@ -3,26 +3,28 @@
 import Image from "next/image";
 import qrcode from "qrcode-generator";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { ADM_FORM_URL, ADMISSION, vnd } from "@/lib/admission-config";
+import { ADM_FORM_URL, ADMISSION, unitPrice, vnd } from "@/lib/admission-config";
 import type { AdmissionCopy } from "@/lib/i18n-admission";
 import { normalizePhone } from "@/lib/halloween-games";
 import { vietQrPayload } from "@/lib/vietqr";
+import { ProofUpload } from "./ProofUpload";
 
 /**
  * Scene 8 — tickets. Sale model (docs/admission-tickets.md):
- *  1. pick a ticket type + number of seats, give name / email / phone
+ *  1. pick a ticket type + number of seats, give name / school / email / phone
  *  2. the order is POSTed to the Google Apps Script (docs/admission-sheet.gs),
  *     which re-checks the price and the seats under a lock, writes a
  *     "waiting for payment" row and answers with an order code
  *  3. the page shows a VietQR with the amount and the order code as transfer
- *     note (built here, lib/vietqr.ts)
+ *     note (built here, lib/vietqr.ts); after paying, the buyer uploads a
+ *     screenshot, which the script puts in a cell of the order's row
  *  4. the organisers tick "paid" in the Sheet → the script emails the tickets.
  * Until ADMISSION.status is "open", the bank account and the script URL are
  * set, and at least one tier exists, this shows the "on sale soon" card.
  */
 
 type Copy = AdmissionCopy["tickets"];
-type Order = { order: string; amount: number; email: string; tier: string; qty: number };
+type Order = { order: string; amount: number; email: string; tier: string; qty: number; proofSent?: boolean };
 
 const FACEBOOK = "https://www.facebook.com/rethink.vinuni";
 const ORDER_KEY = "adm-order";
@@ -150,6 +152,7 @@ function Sale({ copy, locale }: { copy: Copy; locale: "vi" | "en" }) {
     } catch {}
   }, [loadLeft]);
 
+  const total = unitPrice(tier, qty) * qty;
   const capacity = tiers.reduce((a, t) => a + t.capacity, 0);
   const remaining = left ? tiers.reduce((a, t) => a + Math.min(t.capacity, Math.max(0, left[t.id] ?? 0)), 0) : null;
   const soldOut = remaining === 0;
@@ -166,6 +169,7 @@ function Sale({ copy, locale }: { copy: Copy; locale: "vi" | "en" }) {
     const v = (k: string) => String(fd.get(k) ?? "").trim();
     const errs: Record<string, string> = {};
     if (!v("name")) errs.name = copy.errRequired;
+    if (!v("school")) errs.school = copy.errRequired;
     if (!v("email")) errs.email = copy.errRequired;
     else if (!EMAIL_RE.test(v("email"))) errs.email = copy.errEmail;
     const phone = normalizePhone(v("phone"));
@@ -185,6 +189,7 @@ function Sale({ copy, locale }: { copy: Copy; locale: "vi" | "en" }) {
           tier: tier.id,
           qty,
           name: v("name"),
+          school: v("school"),
           email: v("email"),
           phone,
           website: v("website"), // honeypot: people never see this field
@@ -221,6 +226,13 @@ function Sale({ copy, locale }: { copy: Copy; locale: "vi" | "en" }) {
         copy={copy}
         order={order}
         tierName={tiers.find((t) => t.id === order.tier)?.name[locale] ?? order.tier}
+        onProofSent={() => {
+          const next = { ...order, proofSent: true };
+          setOrder(next);
+          try {
+            localStorage.setItem(ORDER_KEY, JSON.stringify(next));
+          } catch {}
+        }}
         onAgain={() => {
           setOrder(null);
           try {
@@ -273,6 +285,11 @@ function Sale({ copy, locale }: { copy: Copy; locale: "vi" | "en" }) {
                     <span className="adm-serif text-xl text-[color:var(--adm-pink)]">{vnd(t.price)}</span>
                   </span>
                   {t.note[locale] && <span className="mt-1 block text-sm text-[color:var(--adm-text-2)]">{t.note[locale]}</span>}
+                  {t.combo && (
+                    <span className={`adm-combo ${tierId === t.id && qty >= t.combo.minQty ? "is-on" : ""}`}>
+                      {copy.comboNote.replace("{n}", String(t.combo.minQty)).replace("{price}", vnd(t.combo.price))}
+                    </span>
+                  )}
                   {/* with one ticket type the meter above already says this */}
                   {tiers.length > 1 && (
                     <span className="mt-2 block text-xs font-semibold uppercase tracking-[0.18em] text-[color:var(--adm-cyan)]">
@@ -299,14 +316,18 @@ function Sale({ copy, locale }: { copy: Copy; locale: "vi" | "en" }) {
             </button>
           </div>
         </div>
-        <div className="mt-6 flex items-baseline justify-between border-t border-white/15 pt-5">
-          <span className="text-sm font-semibold uppercase tracking-[0.2em] text-[color:var(--adm-text-2)]">{copy.total}</span>
-          <span className="adm-serif text-3xl text-white">{vnd(tier.price * qty)}</span>
+        <div className="mt-6 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-white/15 pt-5">
+          <span className="whitespace-nowrap text-sm font-semibold uppercase tracking-[0.2em] text-[color:var(--adm-text-2)]">{copy.total}</span>
+          <span className="ml-auto flex items-baseline gap-3">
+            {total < tier.price * qty && <s className="text-base text-[color:var(--adm-text-2)]">{vnd(tier.price * qty)}</s>}
+            <span className="adm-serif text-3xl text-white">{vnd(total)}</span>
+          </span>
         </div>
       </div>
 
       <div className="grid content-start gap-5">
         <Field name="name" label={copy.name} autoComplete="name" error={errors.name} />
+        <Field name="school" label={copy.school} autoComplete="organization" maxLength={120} error={errors.school} />
         <Field name="email" label={copy.email} type="email" autoComplete="email" hint={copy.emailHint} error={errors.email} />
         <Field name="phone" label={copy.phone} type="tel" autoComplete="tel" inputMode="tel" error={errors.phone} />
         {/* honeypot — hidden from people and from assistive tech */}
@@ -321,7 +342,7 @@ function Sale({ copy, locale }: { copy: Copy; locale: "vi" | "en" }) {
           </p>
         )}
         <button type="submit" className="adm-btn adm-btn-solid w-full" disabled={status === "sending" || soldOut}>
-          {soldOut ? copy.soldout : status === "sending" ? copy.sending : `${copy.submit} · ${vnd(tier.price * qty)}`}
+          {soldOut ? copy.soldout : status === "sending" ? copy.sending : `${copy.submit} · ${vnd(total)}`}
         </button>
       </div>
     </form>
@@ -406,7 +427,19 @@ function Field({
   );
 }
 
-function Payment({ copy, order, tierName, onAgain }: { copy: Copy; order: Order; tierName: string; onAgain: () => void }) {
+function Payment({
+  copy,
+  order,
+  tierName,
+  onAgain,
+  onProofSent,
+}: {
+  copy: Copy;
+  order: Order;
+  tierName: string;
+  onAgain: () => void;
+  onProofSent: () => void;
+}) {
   const bank = ADMISSION.bank!;
   const svg = useMemo(() => {
     const qr = qrcode(0, "M");
@@ -453,6 +486,7 @@ function Payment({ copy, order, tierName, onAgain }: { copy: Copy; order: Order;
             </div>
           ))}
         </dl>
+        <ProofUpload copy={copy} order={order.order} email={order.email} sent={!!order.proofSent} onSent={onProofSent} />
         <p className="mt-6 text-sm leading-relaxed text-[color:var(--adm-text-2)]">{copy.after.replace("{email}", order.email)}</p>
         <button type="button" onClick={onAgain} className="adm-btn adm-btn-line mt-6">
           {copy.again}

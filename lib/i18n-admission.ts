@@ -92,6 +92,21 @@ export type AdmissionCopy = {
     seatsLow: string;
     seatsError: string;
     seatsRetry: string;
+    school: string;
+    comboNote: string;
+    /** transfer-proof upload on the payment panel */
+    proofTitle: string;
+    proofLead: string;
+    proofChoose: string;
+    proofChange: string;
+    proofSend: string;
+    proofReading: string;
+    proofSending: string;
+    proofDone: string;
+    proofBad: string;
+    proofError: string;
+    proofNotFound: string;
+    proofPreview: string;
     qty: string;
     qtyLess: string;
     qtyMore: string;
@@ -244,6 +259,20 @@ const vi: AdmissionCopy = {
     seatsLow: "Sắp hết vé",
     seatsError: "Chưa lấy được số vé còn lại.",
     seatsRetry: "Thử lại",
+    school: "Trường / Đại học",
+    comboNote: "Mua từ {n} vé: chỉ {price}/vé",
+    proofTitle: "Ảnh chuyển khoản",
+    proofLead: "Chuyển khoản xong, tải ảnh chụp màn hình giao dịch lên đây để BTC xác nhận.",
+    proofChoose: "Chọn ảnh",
+    proofChange: "Chọn ảnh khác",
+    proofSend: "Gửi ảnh",
+    proofReading: "Đang đọc ảnh…",
+    proofSending: "Đang gửi ảnh…",
+    proofDone: "BTC đã nhận ảnh chuyển khoản của bạn.",
+    proofBad: "Không đọc được ảnh này. Hãy chọn ảnh chụp màn hình (JPG hoặc PNG).",
+    proofError: "Chưa gửi được ảnh. Kiểm tra kết nối rồi thử lại.",
+    proofNotFound: "Không tìm thấy đơn này (có thể đã bị huỷ). Vui lòng liên hệ BTC.",
+    proofPreview: "Ảnh chuyển khoản đã chọn",
     qty: "Số vé",
     qtyLess: "Bớt một vé",
     qtyMore: "Thêm một vé",
@@ -400,6 +429,20 @@ const en: AdmissionCopy = {
     seatsLow: "Almost sold out",
     seatsError: "Couldn't load the number of tickets left.",
     seatsRetry: "Try again",
+    school: "School / University",
+    comboNote: "{n} tickets or more: {price} each",
+    proofTitle: "Proof of transfer",
+    proofLead: "Once you have paid, upload a screenshot of the transfer so the organisers can confirm it.",
+    proofChoose: "Choose image",
+    proofChange: "Choose another",
+    proofSend: "Send image",
+    proofReading: "Reading the image…",
+    proofSending: "Sending…",
+    proofDone: "The organisers have received your proof of transfer.",
+    proofBad: "That image couldn't be read. Please choose a screenshot (JPG or PNG).",
+    proofError: "The image didn't go through. Check your connection and try again.",
+    proofNotFound: "This order wasn't found (it may have been cancelled). Please contact the organisers.",
+    proofPreview: "The transfer screenshot you chose",
     qty: "Tickets",
     qtyLess: "One ticket fewer",
     qtyMore: "One more ticket",

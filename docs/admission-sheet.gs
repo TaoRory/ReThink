@@ -5,12 +5,16 @@
  * Steps and daily use: docs/admission-tickets.md
  *
  * GET  ?action=availability
- *   → {ok:true, open:true|false, left:{<tier id>: seats left}}
+ *   → {ok:true, v:2, open:true|false, left:{<tier id>: seats left}}
  * POST (body = JSON, sent as text/plain by the page)
- *   {tier, qty, name, email, phone, website, locale, at}
+ *   {tier, qty, name, school, email, phone, website, locale, at}
  *   → {ok:true, order:"ADM0007", amount:300000}
  *   | {ok:false, error:"soldout", left:{...}} | "closed" | "email" | "phone"
  *   | "pending" (this email already has an unpaid order) | "bad_request"
+ *   {action:"proof", order, email, proof:{mime, data(base64)}}
+ *   → {ok:true} | {ok:false, error:"not_found" | "proof" | "proof_big" | "proof_type"}
+ *   The picture is saved in a private Drive folder of this account and shown in
+ *   a cell of the order's row.
  *
  * Seats: an order holds its seats from the moment it is written ("Chờ
  * thanh toán") until an organiser cancels it ("Đã huỷ"). A paid order keeps them.
@@ -29,7 +33,8 @@ const SALES_OPEN = true;
 // Keep in step with lib/admission-config.ts → ADMISSION.tiers and maxPerOrder.
 // The page shows these; THIS is what is charged and enforced.
 const TIERS = {
-  standard: { name: "Vé tham dự", price: 50000, capacity: 50 },
+  // combo: from `minQty` seats in one order, each seat costs combo.price
+  standard: { name: "Vé tham dự", price: 50000, capacity: 50, combo: { minQty: 3, price: 45000 } },
 };
 const MAX_PER_ORDER = 4;
 
@@ -43,8 +48,12 @@ const EVENT = {
 };
 
 const TAB = "Đơn vé";
-const HEADERS = ["Thời gian đặt", "Mã đơn", "Hạng vé", "Số vé", "Đơn giá (đ)", "Tổng tiền (đ)", "Họ tên", "Email", "SĐT", "Trạng thái", "Mã vé", "Đã gửi vé lúc", "Ghi chú"];
-const COL = { time: 1, order: 2, tier: 3, qty: 4, unit: 5, total: 6, name: 7, email: 8, phone: 9, status: 10, tickets: 11, sent: 12, note: 13 };
+// New columns are only ever added at the END, so rows already in the sheet stay aligned.
+// Do not insert, delete or reorder columns in the sheet.
+const HEADERS = ["Thời gian đặt", "Mã đơn", "Hạng vé", "Số vé", "Đơn giá (đ)", "Tổng tiền (đ)", "Họ tên", "Email", "SĐT", "Trạng thái", "Mã vé", "Đã gửi vé lúc", "Ghi chú", "Trường / Đại học", "Link ảnh CK", "Ảnh chuyển khoản"];
+const COL = { time: 1, order: 2, tier: 3, qty: 4, unit: 5, total: 6, name: 7, email: 8, phone: 9, status: 10, tickets: 11, sent: 12, note: 13, school: 14, proofLink: 15, proofImg: 16 };
+const PROOF_FOLDER = "The Admission — ảnh chuyển khoản";
+const MAX_PROOF_B64 = 1500000; // the page sends about 100–400 KB; this is a safety cap
 const ST = { pending: "Chờ thanh toán", paid: "Đã thanh toán", cancelled: "Đã huỷ" };
 const EMAIL_RE = /^[^\s@,;<>()]+@[^\s@,;<>()]+\.[a-z]{2,}$/i;
 
@@ -76,7 +85,25 @@ function tab_() {
     sh.getRange(2, COL.status, sh.getMaxRows() - 1, 1).setDataValidation(rule);
     sh.getRange(2, COL.phone, sh.getMaxRows() - 1, 1).setNumberFormat("@"); // keep the leading 0
   }
+  addMissingHeaders_(sh);
   return sh;
+}
+
+/** a tab made by an earlier version of this script gets the new columns at its end */
+let headersChecked = false; // once per request: tab_() is called several times in one
+function addMissingHeaders_(sh) {
+  if (headersChecked) return;
+  headersChecked = true;
+  if (sh.getMaxColumns() < HEADERS.length) sh.insertColumnsAfter(sh.getMaxColumns(), HEADERS.length - sh.getMaxColumns());
+  if (sh.getRange(1, HEADERS.length).getValue() === HEADERS[HEADERS.length - 1]) return;
+  sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight("bold");
+  sh.setColumnWidth(COL.school, 180);
+  sh.setColumnWidth(COL.proofImg, 160);
+}
+
+function proofFolder_() {
+  const it = DriveApp.getFoldersByName(PROOF_FOLDER);
+  return it.hasNext() ? it.next() : DriveApp.createFolder(PROOF_FOLDER); // private: only this account can open it
 }
 
 function rows_() {
@@ -133,7 +160,7 @@ function nextTicketNumber_() {
 
 function doGet(e) {
   if (e && e.parameter && e.parameter.action === "availability") {
-    return json_({ ok: true, open: SALES_OPEN, left: left_() });
+    return json_({ ok: true, v: 2, open: SALES_OPEN, left: left_() });
   }
   return json_({ ok: true });
 }
@@ -143,6 +170,8 @@ function doPost(e) {
   lock.waitLock(20000); // one writer at a time, so the seat check is honest
   try {
     const d = JSON.parse(e.postData.contents);
+    // a proof can still be sent while sales are paused: it belongs to an order already placed
+    if (d.action === "proof") return saveProof_(d);
     if (d.website) return json_({ ok: false, error: "bad_request" }); // honeypot filled = a bot
     if (!SALES_OPEN) return json_({ ok: false, error: "closed" });
 
@@ -167,19 +196,23 @@ function doPost(e) {
     if ((left[d.tier] || 0) < qty) return json_({ ok: false, error: "soldout", left: left });
 
     const order = nextOrder_();
-    const total = tier.price * qty;
+    const unit = tier.combo && qty >= tier.combo.minQty ? tier.combo.price : tier.price;
+    const total = unit * qty;
     tab_().appendRow([
       new Date(),
       order,
       d.tier,
       qty,
-      tier.price,
+      unit,
       total,
       safe_(name),
       safe_(email),
       phone, // the column is formatted as text (see tab_), so the leading 0 stays
       ST.pending,
       "",
+      "",
+      "",
+      safe_(d.school),
       "",
       "",
     ]);
@@ -189,6 +222,43 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
+}
+
+/* ---------------- proof of transfer ---------------- */
+
+/** called from doPost, inside its lock. Only the person who knows both the order code and its email can attach a picture. */
+function saveProof_(d) {
+  const order = String(d.order || "").trim();
+  const email = String(d.email || "").trim().toLowerCase();
+  const proof = d.proof;
+  if (!proof || !proof.data) return json_({ ok: false, error: "proof" });
+  if (String(proof.data).length > MAX_PROOF_B64) return json_({ ok: false, error: "proof_big" });
+  if (!/^image\/(jpeg|png)$/.test(String(proof.mime))) return json_({ ok: false, error: "proof_type" });
+
+  let row = 0;
+  rows_().forEach(function (r, i) {
+    if (r[COL.order - 1] === order && r[COL.email - 1].toLowerCase() === email && r[COL.status - 1] !== ST.cancelled) row = i + 2;
+  });
+  if (!row) return json_({ ok: false, error: "not_found" });
+
+  const sh = tab_();
+  const ext = proof.mime === "image/png" ? "png" : "jpg";
+  const stamp = Utilities.formatDate(new Date(), ss_().getSpreadsheetTimeZone(), "yyyyMMdd-HHmmss");
+  const blob = Utilities.newBlob(Utilities.base64Decode(proof.data), proof.mime, order + " - " + stamp + "." + ext);
+  const url = proofFolder_().createFile(blob).getUrl();
+  sh.getRange(row, COL.proofLink).setFormula('=HYPERLINK("' + url + '","Mở ảnh")');
+  try {
+    // the picture itself, inside the cell (a data: URL, so the Drive file can stay private)
+    const img = SpreadsheetApp.newCellImage()
+      .setSourceUrl("data:" + proof.mime + ";base64," + proof.data)
+      .setAltTextTitle("Ảnh chuyển khoản " + order)
+      .build();
+    sh.getRange(row, COL.proofImg).setValue(img);
+    sh.setRowHeight(row, 160);
+  } catch (imgErr) {
+    /* the link in the column before still works */
+  }
+  return json_({ ok: true });
 }
 
 /* ---------------- tickets ---------------- */
@@ -279,6 +349,7 @@ function sendTickets_(r, codes) {
 /** run once from the editor: makes the tab and the "paid → email" trigger */
 function setup() {
   tab_();
+  proofFolder_(); // also makes Google ask for Drive permission now rather than on a buyer's upload
   const ss = ss_();
   const exists = ScriptApp.getProjectTriggers().some(function (t) {
     return t.getHandlerFunction() === "onStatusEdit_";

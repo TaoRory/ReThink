@@ -10,7 +10,7 @@
 import http from "node:http";
 
 const PORT = Number(process.argv[2] || 4011);
-const TIERS = { standard: { price: 50000, capacity: 50 } };
+const TIERS = { standard: { price: 50000, capacity: 50, combo: { minQty: 3, price: 45000 } } };
 const MAX_PER_ORDER = 4;
 const EMAIL_RE = /^[^\s@,;<>()]+@[^\s@,;<>()]+\.[a-z]{2,}$/i;
 const PHONE_RE = /^0(3[2-9]|5[25689]|7[06-9]|8[1-9]|9[0-46-9])\d{7}$/;
@@ -32,7 +32,7 @@ const send = (res, obj) => {
 http
   .createServer((req, res) => {
     const url = new URL(req.url, `http://localhost:${PORT}`);
-    if (req.method === "GET" && url.searchParams.get("action") === "availability") return send(res, { ok: true, open: true, left: left() });
+    if (req.method === "GET" && url.searchParams.get("action") === "availability") return send(res, { ok: true, v: 2, open: true, left: left() });
     if (req.method === "GET" && url.pathname === "/orders") return send(res, orders);
     if (req.method === "POST") {
       let body = "";
@@ -42,6 +42,15 @@ http
         setTimeout(() => {
           try {
             const d = JSON.parse(body);
+            if (d.action === "proof") {
+              const o = orders.find((x) => x.order === d.order && x.email === String(d.email || "").toLowerCase() && x.status !== "cancelled");
+              if (!d.proof?.data) return send(res, { ok: false, error: "proof" });
+              if (d.proof.data.length > 1500000) return send(res, { ok: false, error: "proof_big" });
+              if (!/^image\/(jpeg|png)$/.test(d.proof.mime)) return send(res, { ok: false, error: "proof_type" });
+              if (!o) return send(res, { ok: false, error: "not_found" });
+              o.proof = { mime: d.proof.mime, kb: Math.round(d.proof.data.length / 1024), head: d.proof.data.slice(0, 8) };
+              return send(res, { ok: true });
+            }
             if (d.website) return send(res, { ok: false, error: "bad_request" });
             const tier = TIERS[d.tier];
             const qty = Number(d.qty);
@@ -53,8 +62,9 @@ http
             const l = left();
             if (l[d.tier] < qty) return send(res, { ok: false, error: "soldout", left: l });
             const order = "ADM" + String(orders.length + 1).padStart(4, "0");
-            orders.push({ order, tier: d.tier, qty, email, name: d.name, phone: d.phone, status: "pending", amount: tier.price * qty });
-            send(res, { ok: true, order, amount: tier.price * qty });
+            const unit = tier.combo && qty >= tier.combo.minQty ? tier.combo.price : tier.price;
+            orders.push({ order, tier: d.tier, qty, email, name: d.name, school: d.school, phone: d.phone, status: "pending", unit, amount: unit * qty });
+            send(res, { ok: true, order, amount: unit * qty });
           } catch {
             send(res, { ok: false, error: "bad_request" });
           }

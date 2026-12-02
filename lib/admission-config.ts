@@ -17,7 +17,14 @@ export type TicketTier = {
   price: number;
   /** total seats of this tier; the sheet script enforces it */
   capacity: number;
+  /** cheaper price per seat when one order takes at least `minQty` seats */
+  combo?: { minQty: number; price: number };
 };
+
+/** price per seat for an order of `qty` seats */
+export function unitPrice(tier: TicketTier, qty: number): number {
+  return tier.combo && qty >= tier.combo.minQty ? tier.combo.price : tier.price;
+}
 
 export type BankAccount = {
   /** VietQR bank BIN, e.g. "970422" for MB Bank */
@@ -52,7 +59,15 @@ export const ADMISSION = {
    * charges and stops overselling.
    */
   tiers: [
-    { id: "standard", name: { vi: "Vé tham dự", en: "Admission ticket" }, note: { vi: "", en: "" }, price: 50000, capacity: 50 },
+    {
+      id: "standard",
+      name: { vi: "Vé tham dự", en: "Admission ticket" },
+      note: { vi: "", en: "" },
+      price: 50000,
+      capacity: 50,
+      // owner, 02/12/2026: "combo 3" — 45.000đ a seat from 3 seats in one order
+      combo: { minQty: 3, price: 45000 },
+    },
   ] as TicketTier[],
   maxPerOrder: 4,
 

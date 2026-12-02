@@ -3,9 +3,10 @@
 Web không có server riêng. Đơn vé được ghi vào một Google Sheet qua Google Apps Script ([`admission-sheet.gs`](./admission-sheet.gs)). Người mua chuyển khoản bằng mã VietQR mà trang tự tạo. BTC đối soát rồi chọn "Đã thanh toán", và script tự gửi email vé.
 
 ## Luồng mua vé
-1. Người mua chọn hạng vé và số vé, điền họ tên, email, số điện thoại, rồi bấm **Đặt vé**.
+1. Người mua chọn số vé, điền họ tên, trường/đại học, email, số điện thoại, rồi bấm **Đặt vé**. Mua từ 3 vé trong một đơn thì giá 45.000đ/vé (combo).
 2. Script khoá Sheet trong lúc ghi, tự tính lại giá, kiểm tra còn ghế, rồi ghi một dòng **Chờ thanh toán** kèm mã đơn `ADM0001`, `ADM0002`… Ghế được giữ từ lúc này.
 3. Trang hiện **mã VietQR** đã điền sẵn số tài khoản, số tiền và nội dung chuyển khoản (chính là mã đơn), kèm các nút "Chép".
+   Chuyển xong, người mua **tải ảnh chụp giao dịch** ngay trên màn hình đó. Ảnh hiện trong cột "Ảnh chuyển khoản" của đơn, kèm cột "Link ảnh CK"; file gốc nằm trong thư mục Drive riêng tư "The Admission — ảnh chuyển khoản" của tài khoản giữ Sheet.
 4. BTC xem sao kê, thấy khoản tiền có nội dung `ADM0001` đúng số tiền, thì chọn **Đã thanh toán** ở cột "Trạng thái".
 5. Script cấp cho mỗi ghế một mã vé `ADM-001`, `ADM-002`… và gửi email vé dạng Jury Card.
 
@@ -29,6 +30,15 @@ Mỗi email chỉ được có **một đơn chưa thanh toán** cùng lúc, đ�
 7. Commit, push và chờ Vercel deploy xong. Biến `NEXT_PUBLIC_` chỉ có hiệu lực từ lần build sau khi thêm.
 
 Mã BIN một số ngân hàng (kiểm tra lại trên app ngân hàng trước khi dùng): Vietcombank 970436 · VietinBank 970415 · BIDV 970418 · Agribank 970405 · Techcombank 970407 · MB 970422 · ACB 970416 · VPBank 970432 · TPBank 970423 · Sacombank 970403.
+
+## Cập nhật script đã deploy (bản 02/12: trường học, ảnh chuyển khoản, combo)
+1. Sheet → **Extensions → Apps Script** → xoá hết code cũ, dán toàn bộ `admission-sheet.gs` mới, lưu.
+2. Chọn hàm **`setup`** → **Run** → cho phép quyền mới (Google Drive).
+3. Tab "Đơn vé" phải có thêm 3 cột ở cuối: "Trường / Đại học", "Link ảnh CK", "Ảnh chuyển khoản". Đơn cũ giữ nguyên.
+4. **Deploy → Manage deployments → bút chì → Version: New version → Deploy** (URL không đổi).
+5. Mở `URL?action=availability`: phải thấy `"v":2`.
+
+**Không chèn, xoá hay kéo đổi chỗ cột trong Sheet**: script ghi theo vị trí cột.
 
 ## Bắt buộc thử trước khi công bố
 - Tự đặt một đơn thật bằng email của mình. **Quét mã QR bằng app ngân hàng** và kiểm tra app hiện đúng tên chủ tài khoản, số tiền và nội dung `ADM…`. Không cần chuyển tiền.

@@ -3,7 +3,7 @@
 Plan đã được owner duyệt ngày 28/11/2026. Tick ô khi xong và ghi commit.
 
 ## Đã chốt
-- **Sự kiện:** "Interactive Social Court — Phiên tòa xã hội tương tác", ngày dự kiến **18/12/2026** (feedback 29/11; trước là 19/12). Thời lượng đang đổi, chờ Jay (trước là 90 phút). Khán giả là bồi thẩm đoàn xét một vụ gian lận tuyển sinh đại học.
+- **Sự kiện:** "Interactive Social Court — Phiên tòa xã hội tương tác", ngày **18/12/2026** (feedback 29/11; trước là 19/12; owner bảo bỏ chữ "dự kiến" ngày 04/12). Thời lượng đang đổi, chờ Jay (trước là 90 phút). Khán giả là bồi thẩm đoàn xét một vụ gian lận tuyển sinh đại học.
 - **Bán vé:** chuyển khoản VietQR, đơn ghi vào Google Sheet, BTC đối soát rồi hệ thống gửi email vé có mã (ADM-001…).
 - **Thông tin chưa có** (giá, hạng vé, số ghế, địa điểm, giờ): để "Sẽ công bố"/"Sắp mở bán", điền vào `lib/admission-config.ts` khi có.
 - **Cốt truyện:** theo storyline mới trong `../TheAdmission/Feedbacks/` (4 tờ hồ sơ, chỉ tới đơn tố cáo và kết quả kiểm tra; phần còn lại giữ kín cho phiên tòa).
@@ -43,7 +43,8 @@ Plan đã được owner duyệt ngày 28/11/2026. Tick ô khi xong và ghi comm
 - [x] 5g. Owner 01/12: đã cài Sheet + Apps Script + biến Vercel `NEXT_PUBLIC_ADM_FORM_URL`; gửi ảnh VietQR Techcombank → đọc ra BIN 970407, STK 6818687068 (QR không có tên chủ TK nên dòng đó ẩn tới khi có). `status: "open"`. Mã QR do chính trang tạo đã được giải mã lại: khớp BIN, STK, số tiền, nội dung và CRC.
 - [x] 5h. Owner 02/12: form bán vé hiện rõ số vé còn lại (khối "Số vé còn lại" x/50 + thanh; tự cập nhật mỗi phút khi form đang trên màn hình và khi quay lại tab; sắp hết ≤20%; hết vé khoá nút; lỗi tải có nút Thử lại). Đơn vị đổi "ghế" → "vé". Không cần sửa Apps Script. Đã thử đủ trạng thái với server giả.
 - [x] 5i. Owner 02/12 (xưng "chị"): thêm ô Trường/Đại học (bắt buộc), tải ảnh chuyển khoản sau khi đặt (ảnh vào ô Sheet, cách làm như Halloween), combo "từ 3 vé còn 45k/vé" (owner viết "trên 3 vé" + "combo 3" → làm là từ 3 vé; owner **xác nhận 03/12: từ 3 vé trở lên**). Script v2 (3 cột mới ở cuối, tương thích trang cũ). Thứ tự: owner cập nhật script (v=2) TRƯỚC, rồi mới push web.
-- [ ] 6. Chờ owner: tên chủ tài khoản; đặt đơn thử + quét QR bằng app ngân hàng + đánh dấu "Đã thanh toán" xem email vé; xoá dòng thử; bỏ chữ "dự kiến" khi ngày đã chốt.
+- [x] 5j. Owner 04/12: bỏ chữ "dự kiến" cạnh ngày (`dateTentative: false`), cả vi và en. Không cần sửa Apps Script (email vé vốn chỉ ghi "18/12/2026").
+- [ ] 6. Chờ owner: tên chủ tài khoản; đặt đơn thử + quét QR bằng app ngân hàng + đánh dấu "Đã thanh toán" xem email vé; xoá dòng thử.
 
 ## Luật
 - Chỉ animate `transform`/`opacity` (`clip-path` cho hiệu ứng một lần). Vòng lặp nằm trên `<img>` bên trong, tween cuộn nằm trên lớp ngoài.

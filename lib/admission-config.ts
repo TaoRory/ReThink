@@ -40,7 +40,8 @@ export const ADMISSION = {
 
   /** ISO date; `dateTentative` shows "(dự kiến)" next to it */
   date: "2026-12-18",
-  dateTentative: true,
+  /* confirmed by the owner on 04/12/2026 */
+  dateTentative: false,
   /**
    * Length in minutes. The organisers' feedback of 29/11/2026 says it changed
    * from the brief's 90 and the new figure is still to come: while null, no

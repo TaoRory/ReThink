@@ -48,6 +48,21 @@ export const dict = {
       seasonArchive: "Nội dung đang được cập nhật",
       langLabel: "Chuyển sang tiếng Anh",
     },
+    /** floating "Hỏi ReThink" button → the fanpage's Messenger */
+    ask: {
+      button: "Hỏi ReThink",
+      title: "Hỏi ReThink",
+      sub: "Nhắn fanpage ReThink qua Messenger",
+      greeting:
+        "Chào bạn! Bạn có câu hỏi về ReThink, các sự kiện hay việc gia nhập? Nhập câu hỏi bên dưới, ReThink sẽ trả lời bạn qua Messenger.",
+      greetingAdm:
+        "Chào bạn! Bạn có câu hỏi về The Admission, vé hay chuyển khoản? Nhập câu hỏi bên dưới, ReThink sẽ trả lời bạn qua Messenger.",
+      placeholder: "Nhập câu hỏi của bạn…",
+      send: "Gửi qua Messenger",
+      openMessenger: "Mở Messenger",
+      copied: "Đã chép câu hỏi của bạn. Nếu Messenger chưa điền sẵn, bạn dán vào ô chat rồi gửi nhé.",
+      close: "Đóng",
+    },
     footer: {
       quote:
         "“If you want a place to gather diverse ideas and take them to drive social innovation, you come to ReThink.”",
@@ -605,6 +620,20 @@ export const dict = {
       admissionCta: "Get tickets",
       seasonArchive: "Details coming soon",
       langLabel: "Switch to Vietnamese",
+    },
+    ask: {
+      button: "Ask ReThink",
+      title: "Ask ReThink",
+      sub: "Message the ReThink page on Messenger",
+      greeting:
+        "Hi! Got a question about ReThink, our events or joining us? Type it below and ReThink will reply on Messenger.",
+      greetingAdm:
+        "Hi! Got a question about The Admission, tickets or payment? Type it below and ReThink will reply on Messenger.",
+      placeholder: "Type your question…",
+      send: "Send on Messenger",
+      openMessenger: "Open Messenger",
+      copied: "Your question is copied. If Messenger hasn't filled it in, paste it into the chat and send.",
+      close: "Close",
     },
     footer: {
       quote:

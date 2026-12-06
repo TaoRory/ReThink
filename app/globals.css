@@ -924,3 +924,210 @@ body {
   background: var(--color-violet-600);
   color: #fff;
 }
+
+/* ---------- "Hỏi ReThink": floating Messenger button (components/AskReThink.tsx) ---------- */
+.ask {
+  --ask-bg: #0d1020;
+  --ask-line: rgba(255, 255, 255, 0.1);
+  --ask-accent: linear-gradient(120deg, #d633e8, #7a15f0 50%, #22c9e8);
+  --ask-ink: #f7f9ff;
+  --ask-bubble: #1b1f3d;
+  position: fixed;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.75rem;
+  pointer-events: none;
+  font-family: var(--font-sans);
+}
+.ask > * {
+  pointer-events: auto;
+}
+.ask--adm {
+  --ask-bg: #070a2c;
+  --ask-line: rgba(201, 167, 255, 0.22);
+  --ask-accent: linear-gradient(120deg, #f7a6ff, #c9a7ff 50%, #68dfff);
+  --ask-bubble: #141a5c;
+}
+
+.ask-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  padding: 0.7rem 1.15rem 0.7rem 0.95rem;
+  background: var(--ask-accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  box-shadow: 0 10px 30px -8px rgba(122, 21, 240, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.14) inset;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ask--adm .ask-toggle {
+  color: #05061f;
+  box-shadow: 0 10px 30px -8px rgba(247, 166, 255, 0.55);
+}
+.ask-toggle:hover {
+  transform: translateY(-2px);
+}
+.ask-toggle:focus-visible,
+.ask-close:focus-visible,
+.ask-send:focus-visible {
+  outline: 2px solid #70e0f0;
+  outline-offset: 3px;
+}
+
+.ask-panel {
+  width: min(22rem, calc(100vw - 2rem));
+  overflow: hidden;
+  border-radius: 1.25rem;
+  border: 1px solid var(--ask-line);
+  background: var(--ask-bg);
+  color: var(--ask-ink);
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.8);
+  transform-origin: 100% 100%;
+  opacity: 0;
+  transform: translateY(12px) scale(0.96);
+  visibility: hidden;
+  transition: opacity 0.22s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.3s;
+}
+.ask.is-open .ask-panel {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+  transition: opacity 0.22s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s;
+}
+
+.ask-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.9rem 0.9rem 0.9rem 1rem;
+  border-bottom: 1px solid var(--ask-line);
+}
+.ask-head::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: var(--ask-accent);
+}
+.ask-avatar {
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  flex: none;
+  border-radius: 999px;
+  background: var(--ask-accent);
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1rem;
+}
+.ask-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 15px;
+}
+.ask-sub {
+  margin-top: 1px;
+  font-size: 12px;
+  color: rgba(233, 236, 248, 0.6);
+}
+.ask-close {
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+  border-radius: 999px;
+  color: rgba(233, 236, 248, 0.7);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.ask-close:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.ask-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem;
+}
+.ask-bubble {
+  max-width: 88%;
+  border-radius: 1rem 1rem 1rem 0.3rem;
+  background: var(--ask-bubble);
+  padding: 0.65rem 0.85rem;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.ask-bubble--note {
+  font-size: 13px;
+  color: rgba(233, 236, 248, 0.75);
+}
+
+.ask-compose {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0 1rem 1rem;
+}
+.ask-compose textarea {
+  width: 100%;
+  resize: none;
+  border-radius: 0.85rem;
+  border: 1px solid var(--ask-line);
+  background: rgba(255, 255, 255, 0.04);
+  padding: 0.65rem 0.8rem;
+  color: var(--ask-ink);
+  /* 16px stops iOS zooming into the field */
+  font-size: 16px;
+  line-height: 1.4;
+}
+.ask-compose textarea::placeholder {
+  color: rgba(233, 236, 248, 0.4);
+}
+.ask-compose textarea:focus {
+  outline: none;
+  border-color: rgba(112, 224, 240, 0.6);
+}
+.ask-send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  padding: 0.7rem 1rem;
+  background: var(--ask-accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ask--adm .ask-send {
+  color: #05061f;
+}
+.ask-send:hover {
+  transform: translateY(-1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ask-panel,
+  .ask.is-open .ask-panel {
+    transform: none;
+    transition: opacity 0.15s ease, visibility 0s;
+  }
+  .ask-toggle:hover,
+  .ask-send:hover {
+    transform: none;
+  }
+}

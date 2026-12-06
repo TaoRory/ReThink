@@ -5,6 +5,7 @@ import { Reveal } from "@/components/Reveal";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { SiteNav } from "@/components/SiteNav";
 import { SiteFooter } from "@/components/SiteFooter";
+import { AskReThink } from "@/components/AskReThink";
 
 /** Geometric monoline sans, matching the AY 26-27 neon logotype. */
 const displayFont = Lexend({
@@ -51,6 +52,7 @@ export default function RootLayout({
         <SiteNav />
         <main>{children}</main>
         <SiteFooter />
+        <AskReThink />
       </body>
     </html>
   );

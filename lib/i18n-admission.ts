@@ -94,6 +94,14 @@ export type AdmissionCopy = {
     seatsRetry: string;
     school: string;
     comboNote: string;
+    /** discount code */
+    promoLabel: string;
+    promoPlaceholder: string;
+    promoApply: string;
+    promoRemove: string;
+    promoOn: string;
+    promoBad: string;
+    errPromo: string;
     /** transfer-proof upload on the payment panel */
     proofTitle: string;
     proofLead: string;
@@ -261,6 +269,13 @@ const vi: AdmissionCopy = {
     seatsRetry: "Thử lại",
     school: "Trường / Đại học",
     comboNote: "Mua từ {n} vé: chỉ {price}/vé",
+    promoLabel: "Mã giảm giá",
+    promoPlaceholder: "Nhập mã",
+    promoApply: "Áp dụng",
+    promoRemove: "Bỏ mã",
+    promoOn: "Đã áp dụng mã {code}: {price}/vé",
+    promoBad: "Mã giảm giá không đúng.",
+    errPromo: "Mã giảm giá không còn dùng được. Bạn bỏ mã rồi đặt lại nhé.",
     proofTitle: "Ảnh chuyển khoản",
     proofLead: "Chuyển khoản xong, tải ảnh chụp màn hình giao dịch lên đây để BTC xác nhận.",
     proofChoose: "Chọn ảnh",
@@ -431,6 +446,13 @@ const en: AdmissionCopy = {
     seatsRetry: "Try again",
     school: "School / University",
     comboNote: "{n} tickets or more: {price} each",
+    promoLabel: "Discount code",
+    promoPlaceholder: "Enter code",
+    promoApply: "Apply",
+    promoRemove: "Remove",
+    promoOn: "Code {code} applied: {price} per ticket",
+    promoBad: "That discount code is not valid.",
+    errPromo: "This discount code can no longer be used. Remove it and order again.",
     proofTitle: "Proof of transfer",
     proofLead: "Once you have paid, upload a screenshot of the transfer so the organisers can confirm it.",
     proofChoose: "Choose image",

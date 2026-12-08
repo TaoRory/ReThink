@@ -3,7 +3,7 @@
 Web không có server riêng. Đơn vé được ghi vào một Google Sheet qua Google Apps Script ([`admission-sheet.gs`](./admission-sheet.gs)). Người mua chuyển khoản bằng mã VietQR mà trang tự tạo. BTC đối soát rồi chọn "Đã thanh toán", và script tự gửi email vé.
 
 ## Luồng mua vé
-1. Người mua chọn số vé, điền họ tên, trường/đại học, email, số điện thoại, rồi bấm **Đặt vé**. Mua từ 3 vé trong một đơn thì giá 45.000đ/vé (combo).
+1. Người mua chọn số vé (tối đa 10 vé/đơn), điền họ tên, trường/đại học, email, số điện thoại, rồi bấm **Đặt vé**. Mua từ 3 vé trong một đơn thì giá 45.000đ/vé (combo). Nhập mã giảm giá của BTC thì 45.000đ/vé với mọi số lượng (không cộng dồn với combo: luôn lấy giá rẻ nhất).
 2. Script khoá Sheet trong lúc ghi, tự tính lại giá, kiểm tra còn ghế, rồi ghi một dòng **Chờ thanh toán** kèm mã đơn `ADM0001`, `ADM0002`… Ghế được giữ từ lúc này.
 3. Trang hiện **mã VietQR** đã điền sẵn số tài khoản, số tiền và nội dung chuyển khoản (chính là mã đơn), kèm các nút "Chép".
    Chuyển xong, người mua **tải ảnh chụp giao dịch** ngay trên màn hình đó. Ảnh hiện trong cột "Ảnh chuyển khoản" của đơn, kèm cột "Link ảnh CK"; file gốc nằm trong thư mục Drive riêng tư "The Admission — ảnh chuyển khoản" của tài khoản giữ Sheet.
@@ -30,6 +30,14 @@ Mỗi email chỉ được có **một đơn chưa thanh toán** cùng lúc, đ�
 7. Commit, push và chờ Vercel deploy xong. Biến `NEXT_PUBLIC_` chỉ có hiệu lực từ lần build sau khi thêm.
 
 Mã BIN một số ngân hàng (kiểm tra lại trên app ngân hàng trước khi dùng): Vietcombank 970436 · VietinBank 970415 · BIDV 970418 · Agribank 970405 · Techcombank 970407 · MB 970422 · ACB 970416 · VPBank 970432 · TPBank 970423 · Sacombank 970403.
+
+## Cập nhật script đã deploy (bản v3, 08/12: mã giảm giá, tối đa 10 vé/đơn)
+1. Sheet → **Extensions → Apps Script** → xoá hết code cũ, dán toàn bộ `admission-sheet.gs` mới, lưu.
+2. **Không cần chạy `setup`** lần này (không có quyền mới). Cột "Mã giảm giá" tự thêm vào cuối tab "Đơn vé" ở đơn đầu tiên sau khi cập nhật.
+3. **Deploy → Manage deployments → bút chì → Version: New version → Deploy** (URL không đổi).
+4. Mở `URL?action=availability`: phải thấy `"v":3`. Sau đó mới push web.
+
+Mã giảm giá trong script lưu dưới dạng mã băm SHA-256 (repo công khai nên không ghi mã thật). Thêm mã mới: trong Apps Script sửa chữ trong hàm `promoHash`, chạy hàm đó, chép chuỗi trong Execution log vào `PROMOS` kèm giá; thêm cùng chuỗi đó vào `promos` trong `lib/admission-config.ts`.
 
 ## Cập nhật script đã deploy (bản 02/12: trường học, ảnh chuyển khoản, combo)
 1. Sheet → **Extensions → Apps Script** → xoá hết code cũ, dán toàn bộ `admission-sheet.gs` mới, lưu.

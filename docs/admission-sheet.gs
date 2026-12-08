@@ -5,12 +5,13 @@
  * Steps and daily use: docs/admission-tickets.md
  *
  * GET  ?action=availability
- *   → {ok:true, v:2, open:true|false, left:{<tier id>: seats left}}
+ *   → {ok:true, v:3, open:true|false, left:{<tier id>: seats left}}
  * POST (body = JSON, sent as text/plain by the page)
- *   {tier, qty, name, school, email, phone, website, locale, at}
+ *   {tier, qty, name, school, email, phone, promo, website, locale, at}
  *   → {ok:true, order:"ADM0007", amount:300000}
  *   | {ok:false, error:"soldout", left:{...}} | "closed" | "email" | "phone"
- *   | "pending" (this email already has an unpaid order) | "bad_request"
+ *   | "pending" (this email already has an unpaid order) | "promo" (unknown code)
+ *   | "bad_request"
  *   {action:"proof", order, email, proof:{mime, data(base64)}}
  *   → {ok:true} | {ok:false, error:"not_found" | "proof" | "proof_big" | "proof_type"}
  *   The picture is saved in a private Drive folder of this account and shown in
@@ -36,7 +37,16 @@ const TIERS = {
   // combo: from `minQty` seats in one order, each seat costs combo.price
   standard: { name: "Vé tham dự", price: 50000, capacity: 50, combo: { minQty: 3, price: 45000 } },
 };
-const MAX_PER_ORDER = 4;
+const MAX_PER_ORDER = 10;
+
+// Discount codes → price per seat. Keep in step with lib/admission-config.ts → promos.
+// The repository is public, so a code is stored as the SHA-256 of the code in
+// capitals, never as the code itself. To add one: run `promoHash` below from the
+// editor with your code, copy the hash from the log, and add a line here.
+const PROMOS = {
+  // owner, 08/12/2026: 45.000đ a seat, any quantity
+  "29115a2504ccd783d87c17b819091ffffff4a089dce523000dbc3c65b6ec79d2": 45000,
+};
 
 // Printed on the ticket email. Fill in when confirmed (empty = line left out).
 const EVENT = {
@@ -50,8 +60,8 @@ const EVENT = {
 const TAB = "Đơn vé";
 // New columns are only ever added at the END, so rows already in the sheet stay aligned.
 // Do not insert, delete or reorder columns in the sheet.
-const HEADERS = ["Thời gian đặt", "Mã đơn", "Hạng vé", "Số vé", "Đơn giá (đ)", "Tổng tiền (đ)", "Họ tên", "Email", "SĐT", "Trạng thái", "Mã vé", "Đã gửi vé lúc", "Ghi chú", "Trường / Đại học", "Link ảnh CK", "Ảnh chuyển khoản"];
-const COL = { time: 1, order: 2, tier: 3, qty: 4, unit: 5, total: 6, name: 7, email: 8, phone: 9, status: 10, tickets: 11, sent: 12, note: 13, school: 14, proofLink: 15, proofImg: 16 };
+const HEADERS = ["Thời gian đặt", "Mã đơn", "Hạng vé", "Số vé", "Đơn giá (đ)", "Tổng tiền (đ)", "Họ tên", "Email", "SĐT", "Trạng thái", "Mã vé", "Đã gửi vé lúc", "Ghi chú", "Trường / Đại học", "Link ảnh CK", "Ảnh chuyển khoản", "Mã giảm giá"];
+const COL = { time: 1, order: 2, tier: 3, qty: 4, unit: 5, total: 6, name: 7, email: 8, phone: 9, status: 10, tickets: 11, sent: 12, note: 13, school: 14, proofLink: 15, proofImg: 16, promo: 17 };
 const PROOF_FOLDER = "The Admission — ảnh chuyển khoản";
 const MAX_PROOF_B64 = 1500000; // the page sends about 100–400 KB; this is a safety cap
 const ST = { pending: "Chờ thanh toán", paid: "Đã thanh toán", cancelled: "Đã huỷ" };
@@ -99,6 +109,20 @@ function addMissingHeaders_(sh) {
   sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight("bold");
   sh.setColumnWidth(COL.school, 180);
   sh.setColumnWidth(COL.proofImg, 160);
+}
+
+/** SHA-256 of the code in capitals, as hex */
+function hash_(code) {
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(code).trim().toUpperCase(), Utilities.Charset.UTF_8)
+    .map(function (b) {
+      return ((b + 256) % 256).toString(16).padStart(2, "0");
+    })
+    .join("");
+}
+
+/** run from the editor to get the hash of a new code (change the text first) */
+function promoHash() {
+  Logger.log(hash_("MACUABAN"));
 }
 
 function proofFolder_() {
@@ -160,7 +184,7 @@ function nextTicketNumber_() {
 
 function doGet(e) {
   if (e && e.parameter && e.parameter.action === "availability") {
-    return json_({ ok: true, v: 2, open: SALES_OPEN, left: left_() });
+    return json_({ ok: true, v: 3, open: SALES_OPEN, left: left_() });
   }
   return json_({ ok: true });
 }
@@ -185,6 +209,9 @@ function doPost(e) {
     if (!EMAIL_RE.test(email)) return json_({ ok: false, error: "email" });
     const phone = normalizePhone_(d.phone);
     if (!phone) return json_({ ok: false, error: "phone" });
+    const promo = String(d.promo || "").trim().toUpperCase().slice(0, 40);
+    const promoPrice = promo ? PROMOS[hash_(promo)] : null;
+    if (promo && !promoPrice) return json_({ ok: false, error: "promo" });
 
     // one unpaid order per email: stops one person (or a script) holding every seat
     const pending = rows_().some(function (r) {
@@ -196,7 +223,10 @@ function doPost(e) {
     if ((left[d.tier] || 0) < qty) return json_({ ok: false, error: "soldout", left: left });
 
     const order = nextOrder_();
-    const unit = tier.combo && qty >= tier.combo.minQty ? tier.combo.price : tier.price;
+    // the cheapest of list price, combo and code
+    let unit = tier.price;
+    if (tier.combo && qty >= tier.combo.minQty) unit = Math.min(unit, tier.combo.price);
+    if (promoPrice) unit = Math.min(unit, promoPrice);
     const total = unit * qty;
     tab_().appendRow([
       new Date(),
@@ -215,6 +245,7 @@ function doPost(e) {
       safe_(d.school),
       "",
       "",
+      safe_(promo),
     ]);
     return json_({ ok: true, order: order, amount: total });
   } catch (err) {

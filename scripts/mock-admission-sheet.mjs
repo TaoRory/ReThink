@@ -8,10 +8,14 @@
  * GET /orders lists what was "written".
  */
 import http from "node:http";
+import { createHash } from "node:crypto";
 
 const PORT = Number(process.argv[2] || 4011);
 const TIERS = { standard: { price: 50000, capacity: 50, combo: { minQty: 3, price: 45000 } } };
-const MAX_PER_ORDER = 4;
+const MAX_PER_ORDER = 10;
+// same as PROMOS in docs/admission-sheet.gs: SHA-256 of the code in capitals → price per seat
+const PROMOS = { "29115a2504ccd783d87c17b819091ffffff4a089dce523000dbc3c65b6ec79d2": 45000 };
+const hash = (c) => createHash("sha256").update(c, "utf8").digest("hex");
 const EMAIL_RE = /^[^\s@,;<>()]+@[^\s@,;<>()]+\.[a-z]{2,}$/i;
 const PHONE_RE = /^0(3[2-9]|5[25689]|7[06-9]|8[1-9]|9[0-46-9])\d{7}$/;
 const orders = [];
@@ -32,7 +36,7 @@ const send = (res, obj) => {
 http
   .createServer((req, res) => {
     const url = new URL(req.url, `http://localhost:${PORT}`);
-    if (req.method === "GET" && url.searchParams.get("action") === "availability") return send(res, { ok: true, v: 2, open: true, left: left() });
+    if (req.method === "GET" && url.searchParams.get("action") === "availability") return send(res, { ok: true, v: 3, open: true, left: left() });
     if (req.method === "GET" && url.pathname === "/orders") return send(res, orders);
     if (req.method === "POST") {
       let body = "";
@@ -58,12 +62,17 @@ http
             const email = String(d.email || "").toLowerCase();
             if (!EMAIL_RE.test(email)) return send(res, { ok: false, error: "email" });
             if (!PHONE_RE.test(String(d.phone || ""))) return send(res, { ok: false, error: "phone" });
+            const promo = String(d.promo || "").trim().toUpperCase();
+            const promoPrice = promo ? PROMOS[hash(promo)] : null;
+            if (promo && !promoPrice) return send(res, { ok: false, error: "promo" });
             if (orders.some((o) => o.email === email && o.status === "pending")) return send(res, { ok: false, error: "pending" });
             const l = left();
             if (l[d.tier] < qty) return send(res, { ok: false, error: "soldout", left: l });
             const order = "ADM" + String(orders.length + 1).padStart(4, "0");
-            const unit = tier.combo && qty >= tier.combo.minQty ? tier.combo.price : tier.price;
-            orders.push({ order, tier: d.tier, qty, email, name: d.name, school: d.school, phone: d.phone, status: "pending", unit, amount: unit * qty });
+            let unit = tier.price;
+            if (tier.combo && qty >= tier.combo.minQty) unit = Math.min(unit, tier.combo.price);
+            if (promoPrice) unit = Math.min(unit, promoPrice);
+            orders.push({ order, tier: d.tier, qty, email, name: d.name, school: d.school, phone: d.phone, promo, status: "pending", unit, amount: unit * qty });
             send(res, { ok: true, order, amount: unit * qty });
           } catch {
             send(res, { ok: false, error: "bad_request" });

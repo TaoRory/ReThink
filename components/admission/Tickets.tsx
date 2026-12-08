@@ -3,7 +3,7 @@
 import Image from "next/image";
 import qrcode from "qrcode-generator";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { ADM_FORM_URL, ADMISSION, unitPrice, vnd } from "@/lib/admission-config";
+import { ADM_FORM_URL, ADMISSION, findPromo, unitPrice, vnd, type Promo } from "@/lib/admission-config";
 import type { AdmissionCopy } from "@/lib/i18n-admission";
 import { normalizePhone } from "@/lib/halloween-games";
 import { vietQrPayload } from "@/lib/vietqr";
@@ -92,6 +92,10 @@ function Sale({ copy, locale }: { copy: Copy; locale: "vi" | "en" }) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<"idle" | "sending">("idle");
   const [order, setOrder] = useState<Order | null>(null);
+  // discount code: what is typed, and the code once it has been checked
+  const [promoText, setPromoText] = useState("");
+  const [promo, setPromo] = useState<(Promo & { code: string }) | null>(null);
+  const [promoErr, setPromoErr] = useState(false);
 
   const tier = tiers.find((t) => t.id === tierId) ?? tiers[0];
   const leftFor = (id: string) => (left ? Math.max(0, left[id] ?? 0) : null);
@@ -152,7 +156,15 @@ function Sale({ copy, locale }: { copy: Copy; locale: "vi" | "en" }) {
     } catch {}
   }, [loadLeft]);
 
-  const total = unitPrice(tier, qty) * qty;
+  const total = unitPrice(tier, qty, promo) * qty;
+
+  const applyPromo = async () => {
+    const code = promoText.trim().toUpperCase();
+    if (!code) return;
+    const found = await findPromo(code);
+    setPromo(found ? { ...found, code } : null);
+    setPromoErr(!found);
+  };
   const capacity = tiers.reduce((a, t) => a + t.capacity, 0);
   const remaining = left ? tiers.reduce((a, t) => a + Math.min(t.capacity, Math.max(0, left[t.id] ?? 0)), 0) : null;
   const soldOut = remaining === 0;
@@ -180,6 +192,19 @@ function Sale({ copy, locale }: { copy: Copy; locale: "vi" | "en" }) {
     setErrors(errs);
     if (Object.keys(errs).length) return;
 
+    // a code typed but not applied yet is checked now
+    let usePromo = promo;
+    if (!usePromo && promoText.trim()) {
+      const code = promoText.trim().toUpperCase();
+      const found = await findPromo(code);
+      if (!found) {
+        setPromoErr(true);
+        return;
+      }
+      usePromo = { ...found, code };
+      setPromo(usePromo);
+    }
+
     setStatus("sending");
     try {
       const res = await fetch(ADM_FORM_URL, {
@@ -191,6 +216,7 @@ function Sale({ copy, locale }: { copy: Copy; locale: "vi" | "en" }) {
           name: v("name"),
           school: v("school"),
           email: v("email"),
+          promo: usePromo?.code ?? "",
           phone,
           website: v("website"), // honeypot: people never see this field
           locale,
@@ -212,6 +238,7 @@ function Sale({ copy, locale }: { copy: Copy; locale: "vi" | "en" }) {
       else if (json?.error === "phone") setErrors({ phone: copy.errPhone });
       else if (json?.error === "pending") setErrors({ form: copy.errTooMany });
       else if (json?.error === "closed") setErrors({ form: copy.errClosed });
+      else if (json?.error === "promo") setErrors({ form: copy.errPromo });
       else setErrors({ form: copy.errNetwork });
     } catch {
       setErrors({ form: copy.errNetwork });
@@ -315,6 +342,65 @@ function Sale({ copy, locale }: { copy: Copy; locale: "vi" | "en" }) {
               +
             </button>
           </div>
+        </div>
+        <div className="mt-6">
+          <label htmlFor="adm-f-promo" className="text-xs font-semibold uppercase tracking-[0.24em] text-[color:var(--adm-cyan)]">
+            {copy.promoLabel}
+          </label>
+          {promo ? (
+            <div className="mt-2 flex flex-wrap items-center gap-3">
+              <span className="adm-combo is-on !mt-0" role="status">
+                {copy.promoOn.replace("{code}", promo.code).replace("{price}", vnd(promo.price))}
+              </span>
+              <button
+                type="button"
+                className="text-sm font-semibold text-[color:var(--adm-text-2)] underline underline-offset-4 hover:text-white"
+                onClick={() => {
+                  setPromo(null);
+                  setPromoText("");
+                }}
+              >
+                {copy.promoRemove}
+              </button>
+            </div>
+          ) : (
+            <>
+              <div className="mt-2 flex gap-2">
+                <input
+                  id="adm-f-promo"
+                  name="promo"
+                  className="adm-input min-w-0 flex-1 uppercase"
+                  placeholder={copy.promoPlaceholder}
+                  autoComplete="off"
+                  autoCapitalize="characters"
+                  spellCheck={false}
+                  maxLength={40}
+                  value={promoText}
+                  aria-invalid={promoErr}
+                  aria-describedby={promoErr ? "adm-f-promo-err" : undefined}
+                  onChange={(e) => {
+                    setPromoText(e.target.value);
+                    setPromoErr(false);
+                  }}
+                  onKeyDown={(e) => {
+                    // Enter here applies the code instead of placing the order
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      void applyPromo();
+                    }
+                  }}
+                />
+                <button type="button" className="adm-btn adm-btn-line shrink-0 !px-5" disabled={!promoText.trim()} onClick={() => void applyPromo()}>
+                  {copy.promoApply}
+                </button>
+              </div>
+              {promoErr && (
+                <p id="adm-f-promo-err" className="mt-1.5 text-sm text-[color:var(--adm-pink)]">
+                  {copy.promoBad}
+                </p>
+              )}
+            </>
+          )}
         </div>
         <div className="mt-6 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-white/15 pt-5">
           <span className="whitespace-nowrap text-sm font-semibold uppercase tracking-[0.2em] text-[color:var(--adm-text-2)]">{copy.total}</span>

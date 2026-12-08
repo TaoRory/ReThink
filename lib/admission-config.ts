@@ -21,9 +21,28 @@ export type TicketTier = {
   combo?: { minQty: number; price: number };
 };
 
-/** price per seat for an order of `qty` seats */
-export function unitPrice(tier: TicketTier, qty: number): number {
-  return tier.combo && qty >= tier.combo.minQty ? tier.combo.price : tier.price;
+/**
+ * A discount code. Only the SHA-256 of the code (upper case, trimmed) is kept
+ * here and in docs/admission-sheet.gs, because the repository is public.
+ * Make a hash: node -e "console.log(require('crypto').createHash('sha256').update('CODE').digest('hex'))"
+ */
+export type Promo = { hash: string; price: number };
+
+/** price per seat for an order of `qty` seats: the cheapest of list price, combo and code */
+export function unitPrice(tier: TicketTier, qty: number, promo?: Promo | null): number {
+  let p = tier.price;
+  if (tier.combo && qty >= tier.combo.minQty) p = Math.min(p, tier.combo.price);
+  if (promo) p = Math.min(p, promo.price);
+  return p;
+}
+
+/** the promo matching what the visitor typed, or null */
+export async function findPromo(code: string): Promise<Promo | null> {
+  const c = code.trim().toUpperCase();
+  if (!c || !globalThis.crypto?.subtle) return null;
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(c));
+  const hex = Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, "0")).join("");
+  return ADMISSION.promos.find((p) => p.hash === hex) ?? null;
 }
 
 export type BankAccount = {
@@ -70,7 +89,13 @@ export const ADMISSION = {
       combo: { minQty: 3, price: 45000 },
     },
   ] as TicketTier[],
-  maxPerOrder: 4,
+  // owner, 08/12/2026: up to 10 tickets in one order (was 4)
+  maxPerOrder: 10,
+  /**
+   * Discount codes. Owner, 08/12/2026: one code (the owner has it) → 45.000đ a ticket,
+   * any quantity. Keep in step with PROMOS in docs/admission-sheet.gs.
+   */
+  promos: [{ hash: "29115a2504ccd783d87c17b819091ffffff4a089dce523000dbc3c65b6ec79d2", price: 45000 }] as Promo[],
 
   /** the account buyers transfer to; the QR is built from it on the page */
   /**
